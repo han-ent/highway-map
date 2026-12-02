@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Youngseok Hahn / ys-laube
+Copyright (c) 2026 han-ent
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,20 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Map data
-
-The MIT License above applies to the code in this repository (including
-index.html). It does not relicense the map data.
-
-The expressway geometries, route names, former names, aliases, and related
-geographic data in data.json are © OpenStreetMap contributors and are made
-available under the Open Database License (ODbL):
-
-https://www.openstreetmap.org/copyright
-https://opendatacommons.org/licenses/odbl/1-0/
-
-Coastline and boundary outlines are from Natural Earth 10m, which is in the
-public domain: https://www.naturalearthdata.com/
