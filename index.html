@@ -4,172 +4,425 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>대한민국 고속도로 번호 지도</title>
-<meta name="description" content="실제 노선 모양 그대로 그린 대한민국 고속도로 번호 지도. 번호나 선을 누르면 노선 이름이 나옵니다." />
+<meta name="description" content="실제 노선 모양 그대로 그린 대한민국 고속도로 번호 지도. 번호나 선을 고르면 그 노선 색이 빛나고 이름이 나옵니다." />
+<meta name="theme-color" content="#121614" />
+<meta name="color-scheme" content="dark" />
+<link rel="canonical" href="https://han-ent.github.io/highway-map/" />
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="ko_KR" />
 <meta property="og:url" content="https://han-ent.github.io/highway-map/" />
 <meta property="og:title" content="대한민국 고속도로 번호 지도" />
-<meta property="og:description" content="실제 노선 모양 그대로 그린 대한민국 고속도로 번호 지도. 번호나 선을 누르면 노선 이름이 나옵니다." />
+<meta property="og:description" content="실제 노선 모양 그대로 그린 대한민국 고속도로 번호 지도. 번호나 선을 고르면 그 노선 색이 빛나고 이름이 나옵니다." />
 <meta property="og:image" content="https://han-ent.github.io/highway-map/screenshot.png" />
+<meta property="og:image:alt" content="녹색 고속도로 표지판 스타일의 대한민국 고속도로 번호 지도" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content="https://han-ent.github.io/highway-map/" />
 <meta name="twitter:title" content="대한민국 고속도로 번호 지도" />
-<meta name="twitter:description" content="실제 노선 모양 그대로 그린 대한민국 고속도로 번호 지도. 번호나 선을 누르면 노선 이름이 나옵니다." />
+<meta name="twitter:description" content="실제 노선 모양 그대로 그린 대한민국 고속도로 번호 지도. 번호나 선을 고르면 그 노선 색이 빛나고 이름이 나옵니다." />
 <meta name="twitter:image" content="https://han-ent.github.io/highway-map/screenshot.png" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <style>
   :root {
-    --bg: #f7f8fa;
-    --card: #ffffff;
-    --sea: #e8eef3;
-    --land: #ffffff;
-    --prk: #f1f1ee;
-    --border: #d0d7de;
-    --border-strong: #8b949e;
-    --text: #1f2328;
-    --text2: #656d76;
-    --text3: #8b949e;
-    --elevated: #ffffff;
-    --halo: #ffffff;
-    --font: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    --asphalt: #121614;
+    --asphalt-2: #1a221e;
+    --ink: #f4f1e4;
+    --muted: #b7c4bb;
+    --dim: #8b9b92;
+    --green: #006B3F;
+    --green-deep: #044a2c;
+    --land: #006B3F;
+    --sea: #0c1915;
+    --prk: #0a3a2b;
+    --line: #f4f1e4;
+    --amber: #f0b429;
+    --amber-2: #ffc857;
+    --card: #16211c;
+    --stroke: rgba(255, 208, 120, .28);
+    --halo: #04281a;
+    --font: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Noto Sans CJK KR", "WenQuanYi Micro Hei", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
-  body { max-width: 780px; margin: 0 auto; padding: 16px 14px 48px; }
-  h1 { font-size: 1.45rem; margin: 0 0 6px; line-height: 1.3; }
-  .lead { color: var(--text2); font-size: 0.95rem; margin: 0 0 18px; line-height: 1.5; }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 10px; }
-  .field { flex: 1 1 200px; min-width: 0; }
-  label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
-  select, button {
-    font: inherit; font-size: 14px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--card); color: var(--text); padding: 8px 12px; cursor: pointer;
+  html, body { margin: 0; padding: 0; }
+  body {
+    background-color: var(--asphalt);
+    background-image: radial-gradient(rgba(255,255,255,.035) .6px, transparent .7px);
+    background-size: 4px 4px;
+    color: var(--ink);
+    font-family: var(--font);
+    line-height: 1.45;
+    word-break: keep-all;
+    padding: 12px 12px calc(28px + env(safe-area-inset-bottom));
+    max-width: 1240px;
+    margin: 0 auto;
   }
-  select { width: 100%; }
-  button:hover { background: #f0f2f5; }
-  button:active { transform: scale(0.98); }
-  .hint { font-size: 13px; color: var(--text2); margin: 10px 0 20px; line-height: 1.45; }
-  details {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 10px 14px; margin-bottom: 10px;
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
   }
-  details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
-  details[open] summary { margin-bottom: 8px; }
-  ul { margin: 0; padding-left: 1.2em; }
-  li { margin: 6px 0; line-height: 1.45; font-size: 14px; color: var(--text2); }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); }
-  th { color: var(--text2); font-weight: 600; }
-  .sources { font-size: 12px; color: var(--text3); margin-top: 18px; line-height: 1.5; }
-  .sources a { color: var(--text2); }
-  .credit {
-    margin: 8px 0 0;
-    text-align: right;
-    font-size: 12px;
-    line-height: 1.5;
-    color: var(--text3);
+  .gantry {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.1), transparent 46%),
+      var(--green);
+    color: white;
+    border-radius: 16px;
+    padding: 14px 14px 12px;
+    margin-bottom: 12px;
+    border-bottom: 4px solid var(--amber);
+    box-shadow: 0 10px 28px rgba(0,0,0,.28), inset 0 0 0 1px rgba(255,255,255,.08);
+    overflow: hidden;
   }
-  .credit a {
-    display: inline-block;
-    color: var(--text2);
-    text-decoration: none;
-    border: 1px solid var(--border);
-    background: var(--card);
-    border-radius: 999px;
-    padding: 2px 10px;
+  .gantry::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,.22) .55px, transparent .7px);
+    background-size: 3px 3px;
+    opacity: .28;
+    mix-blend-mode: soft-light;
   }
-  .credit a:hover { background: #f0f2f5; }
+  .brand, .lead, .toolbar { position: relative; z-index: 1; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .mark { width: 42px; height: 42px; flex: none; filter: drop-shadow(0 2px 0 rgba(0,0,0,.25)); }
+  .eyebrow {
+    margin: 0;
+    color: var(--amber-2);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .16em;
+  }
+  h1 { margin: 0; font-size: 1.35rem; line-height: 1.25; font-weight: 800; letter-spacing: -.02em; }
+  .lead { margin: 0; color: rgba(255,255,255,.88); font-size: .95rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+  .field { flex: 1 1 100%; min-width: 0; }
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--amber-2); margin-bottom: 4px; }
+  select, button { font: inherit; }
+  select {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 200, 87, .55);
+    background: #06281a;
+    color: var(--ink);
+    padding: 8px 12px;
+  }
+  .actions { display: flex; gap: 8px; width: 100%; }
+  .actions button {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.22);
+    background: #06281a;
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 14px;
+    padding: 0 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover { border-color: var(--amber-2); color: var(--amber-2); }
+  button:active { transform: translateY(1px); }
+  select:focus-visible, button:focus-visible, summary:focus-visible, tr:focus-visible {
+    outline: 2px solid var(--amber-2);
+    outline-offset: 2px;
+  }
+  .layout { display: flex; flex-direction: column; gap: 10px; }
+  .side { display: contents; }
+  #map { order: 1; }
+  #panel { order: 2; }
+  .hint { order: 3; }
+  .dossier { order: 4; }
   #map {
-    position: relative; width: 100%; aspect-ratio: 1108 / 1541; touch-action: none;
-    user-select: none; overflow: hidden; border-radius: 16px; border: 1px solid var(--border);
-    background: var(--sea); cursor: grab;
+    position: relative;
+    width: 100%;
+    height: min(46dvh, 520px);
+    min-height: 340px;
+    touch-action: none;
+    user-select: none;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--sea);
+    outline: 1px solid var(--stroke);
+    box-shadow: 0 14px 36px rgba(0,0,0,.32);
+    cursor: grab;
   }
   #map:active { cursor: grabbing; }
   #map svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-  #overlay { pointer-events: none; }
+  #base { z-index: 0; }
+  .grain {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,.35) .55px, transparent .7px);
+    background-size: 3px 3px;
+    opacity: .2;
+    mix-blend-mode: soft-light;
+  }
+  #overlay { z-index: 2; pointer-events: none; }
+  #glow, #tracer, #pulse { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+  #glow { stroke-width: 18; }
+  #glow.is-live { animation: halo 1.8s ease-in-out infinite; }
+  #tracer { stroke-width: 5; }
+  #pulse {
+    stroke: #fff;
+    stroke-width: 3.4;
+    stroke-dasharray: 6 18;
+    mix-blend-mode: screen;
+    animation: comet 1.25s linear infinite;
+  }
+  @keyframes comet { to { stroke-dashoffset: -24; } }
+  @keyframes halo {
+    0%, 100% { stroke-opacity: .42; }
+    50% { stroke-opacity: .9; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #pulse { animation: none; display: none; }
+    #glow.is-live { animation: none; stroke-opacity: .4; }
+  }
+  .hint { margin: 0; color: var(--muted); font-size: 13px; }
+  .dossier { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  #panel[hidden] { display: none; }
   #panel {
-    position: absolute; left: 8px; right: 8px; top: 8px; max-width: 380px;
-    background: var(--elevated); border: 1px solid var(--border); border-radius: 12px;
-    padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.08); display: none;
+    background:
+      linear-gradient(var(--amber), var(--amber)) 0 0 / 100% 4px no-repeat,
+      var(--card);
+    border: 1px solid var(--stroke);
+    border-radius: 14px;
+    padding: 12px 12px 11px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.22);
   }
-  #panel .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  #panel .kicker {
+    margin: 4px 0 6px;
+    color: var(--amber-2);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .14em;
+  }
+  #panel .row { display: flex; align-items: flex-start; gap: 8px; }
   #panel .badge {
-    color: #fff; border-radius: 6px; padding: 1px 8px; font-weight: 700; font-size: 14px;
+    flex: none;
+    color: #06281a;
+    background: var(--c, var(--amber-2));
+    border-radius: 6px;
+    padding: 2px 8px 3px;
+    font-weight: 800;
+    font-size: 14px;
+    line-height: 1.3;
+    box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.28);
   }
-  #panel .name { font-weight: 600; font-size: 16px; }
-  #panel .close { margin-left: auto; cursor: pointer; color: var(--text3); font-size: 13px; background: none; border: none; padding: 0; }
-  #panel .meta, #panel .note { font-size: 13px; color: var(--text2); margin-top: 4px; line-height: 1.4; }
+  #panel .name { font-weight: 800; font-size: 1.12rem; line-height: 1.35; }
+  #panel .close {
+    margin-left: auto;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 999px;
+    min-height: 32px;
+    padding: 0 10px;
+    flex: none;
+  }
+  #panel .meta, #panel .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  #panel .note { color: var(--ink); }
+  details {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,.08);
+    border-left: 3px solid var(--green);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  details summary { cursor: pointer; font-weight: 800; font-size: 15px; }
+  details[open] summary { margin-bottom: 8px; }
+  ul { margin: 0; padding-left: 1.15em; }
+  li { margin: 6px 0; font-size: 14px; color: var(--muted); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.08); vertical-align: top; }
+  th { color: var(--dim); font-weight: 700; }
+  td { color: var(--muted); }
+  #routeTable tr { cursor: pointer; }
+  #routeTable tr:hover { background: rgba(255,255,255,.04); }
+  #routeTable tr.is-on { background: rgba(240, 180, 41, .12); }
+  .mini {
+    display: inline-block;
+    min-width: 1.7em;
+    text-align: center;
+    background: var(--c);
+    color: #06281a;
+    font-weight: 800;
+    border-radius: 4px;
+    padding: 0 6px;
+    line-height: 1.45;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 18px;
+    align-items: flex-end;
+    margin-top: 14px;
+  }
+  .sources, .credit { font-size: 12px; color: var(--dim); line-height: 1.5; margin: 0; }
+  .sources { flex: 1 1 240px; }
+  .sources a, .credit a { color: var(--amber-2); }
+  .credit { text-align: right; }
+  .credit a {
+    display: inline-block;
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,.14);
+    background: var(--asphalt-2);
+    border-radius: 999px;
+    padding: 2px 10px;
+  }
+  .credit a:hover { color: var(--amber-2); border-color: var(--amber); }
+  .load-error {
+    background: #3a1612;
+    color: #ffd2cc;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 0 0 10px;
+  }
+  @media (min-width: 960px) {
+    body { padding: 22px 28px 36px; }
+    .gantry {
+      grid-template-columns: minmax(0, 1fr) 420px;
+      grid-template-rows: auto auto;
+      column-gap: 28px;
+      row-gap: 4px;
+      align-items: center;
+      padding: 16px 20px 14px;
+      margin-bottom: 16px;
+    }
+    .brand { grid-column: 1; grid-row: 1; }
+    .lead { grid-column: 1; grid-row: 2; }
+    .toolbar { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+    .field { flex: 1 1 auto; }
+    .actions { width: auto; }
+    .actions button { flex: none; min-width: 64px; }
+    h1 { font-size: 1.7rem; }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 332px;
+      grid-template-rows: auto auto;
+      column-gap: 18px;
+      row-gap: 8px;
+      align-items: start;
+    }
+    #map { order: 0; grid-column: 1; grid-row: 1; height: clamp(520px, calc(100dvh - 292px), 820px); }
+    .hint { order: 0; grid-column: 1; grid-row: 2; }
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: start;
+      max-height: calc(100dvh - 230px);
+      overflow: auto;
+      padding-right: 2px;
+      scrollbar-color: #3d5248 transparent;
+    }
+    #panel, .dossier { order: 0; }
+  }
 </style>
 </head>
 <body>
-  <h1>대한민국 고속도로 번호 지도</h1>
-  <p class="lead">실제 노선 모양 그대로 그린 고속도로 지도예요. 번호나 선을 누르면 노선 이름이 나오고, 손가락 두 개나 버튼으로 확대할 수 있어요.</p>
-
-  <section>
+  <header class="gantry">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="9" fill="#06281A"/>
+        <path fill="#F4F1E4" d="M8 7h24l3 5.2V22L20 33.2 5 22V12.2z"/>
+        <path fill="#F0B429" d="M8 7h24l3 5.2H5z"/>
+        <path fill="#06281A" d="M18.3 14.2h3.1v8.6h3.6v2.4h-10.4v-2.4h3.7z"/>
+      </svg>
+      <div>
+        <p class="eyebrow">대한민국 고속국도</p>
+        <h1>고속도로 번호 지도</h1>
+      </div>
+    </div>
+    <p class="lead">실제 노선을 표지판 위에 그렸어요. 번호나 선을 누르면 이름이 나오고, 그 길이 빛나며 이어집니다.</p>
     <div class="toolbar">
       <div class="field">
         <label for="find">노선 찾기</label>
         <select id="find"><option value="">번호·이름 선택</option></select>
       </div>
-      <button type="button" id="btnZoomIn">확대</button>
-      <button type="button" id="btnZoomOut">축소</button>
-      <button type="button" id="btnReset">전체 보기</button>
+      <div class="actions">
+        <button type="button" id="btnZoomIn">확대</button>
+        <button type="button" id="btnZoomOut">축소</button>
+        <button type="button" id="btnReset">전체 보기</button>
+      </div>
     </div>
+  </header>
+  <p id="live" class="sr-only" aria-live="polite"></p>
+
+  <div class="layout">
     <div id="map" aria-label="고속도로 지도">
       <svg id="base" viewBox="0 0 1108 1541" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="grain" aria-hidden="true"></div>
       <svg id="overlay"></svg>
-      <div id="panel"></div>
     </div>
-    <p class="hint">전체 화면에서는 큰 노선 번호만 보이고, 확대하면 지선·순환선 번호와 도시 이름이 더 나타나요.</p>
-  </section>
+    <p class="hint">전국 보기에는 큰 번호만 보이고, 확대하면 지선·순환선과 도시 이름이 더 나타나요. 목록에서 고르면 그 구간으로 확대됩니다.</p>
+    <div class="side">
+    <div id="panel" hidden></div>
+    <aside class="dossier">
+      <details>
+        <summary>번호 붙이는 규칙</summary>
+        <ul>
+          <li>남북으로 달리는 노선은 홀수, 동서로 달리는 노선은 짝수예요.</li>
+          <li>남북 노선은 서쪽에서 동쪽으로, 동서 노선은 남쪽에서 북쪽으로 갈수록 번호가 커져요. 예: 서해안 15 → 중앙 55 → 동해 65, 남해 10 → 영동 50.</li>
+          <li>큰 간선은 끝자리가 5(남북)나 0(동서)이고, 그 사이 보조 간선은 다른 끝자리를 써요.</li>
+          <li>세 자리는 지선(앞 두 자리가 본선 번호, 예: 104 남해제2지선)이나 순환선(100 수도권제1순환, 600 부산외곽순환)이에요.</li>
+          <li>경부선만 상징성 때문에 예외로 1번이에요.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>표시한 노선</summary>
+        <div class="table-wrap"><table>
+          <thead><tr><th>번호</th><th>이름</th><th>OSM 이름</th></tr></thead>
+          <tbody id="routeTable"></tbody>
+        </table></div>
+      </details>
+      <details>
+        <summary>확인이 필요한 부분</summary>
+        <ul>
+          <li>선형은 OpenStreetMap에 그려진 개통 구간 기준이고, 공사 중 구간은 뺐어요. 그래서 14·20·29·65번 등은 중간이 끊겨 보여요.</li>
+          <li>같은 번호를 여러 노선이 함께 써요: 12번(무안~광주·광주~대구), 35번(통영~대전·중부), 17번(평택~파주·익산~평택·지선), 171번(용인~서울·오산~화성).</li>
+          <li>52번은 광주~원주선(경기 광주)이고, 세종~포천선은 29번이에요.</li>
+          <li>40번의 OSM 이름은 평택~영월선이에요. 예전 이름 평택~제천선에서 바뀐 공식 시점은 확인하지 못했어요.</li>
+          <li>노선 이름과 옛 이름은 OSM 태그 그대로이고, 길이·개통 연도는 검증하지 못해 넣지 않았어요.</li>
+          <li>울릉도·독도는 지도 범위 밖이에요.</li>
+        </ul>
+      </details>
+    </aside>
+    </div>
+  </div>
 
-  <details>
-    <summary>번호 붙이는 규칙</summary>
-    <ul>
-      <li>남북으로 달리는 노선은 홀수, 동서로 달리는 노선은 짝수예요.</li>
-      <li>남북 노선은 서쪽에서 동쪽으로, 동서 노선은 남쪽에서 북쪽으로 갈수록 번호가 커져요. 예: 서해안 15 → 중앙 55 → 동해 65, 남해 10 → 영동 50.</li>
-      <li>큰 간선은 끝자리가 5(남북)나 0(동서)이고, 그 사이 보조 간선은 다른 끝자리를 써요.</li>
-      <li>세 자리는 지선(앞 두 자리가 본선 번호, 예: 104 남해제2지선)이나 순환선(100 수도권제1순환, 600 부산외곽순환)이에요.</li>
-      <li>경부선만 상징성 때문에 예외로 1번이에요.</li>
-    </ul>
-  </details>
-
-  <details>
-    <summary>표시한 노선</summary>
-    <div style="overflow-x:auto"><table>
-      <thead><tr><th>번호</th><th>이름</th><th>OSM 이름</th></tr></thead>
-      <tbody id="routeTable"></tbody>
-    </table></div>
-  </details>
-
-  <details>
-    <summary>확인이 필요한 부분</summary>
-    <ul>
-      <li>선형은 OpenStreetMap에 그려진 개통 구간 기준이고, 공사 중 구간은 뺐어요. 그래서 14·20·29·65번 등은 중간이 끊겨 보여요.</li>
-      <li>같은 번호를 여러 노선이 함께 써요: 12번(무안~광주·광주~대구), 35번(통영~대전·중부), 17번(평택~파주·익산~평택·지선), 171번(용인~서울·오산~화성).</li>
-      <li>52번은 광주~원주선(경기 광주)이고, 세종~포천선은 29번이에요.</li>
-      <li>40번의 OSM 이름은 평택~영월선이에요. 예전 이름 평택~제천선에서 바뀐 공식 시점은 확인하지 못했어요.</li>
-      <li>노선 이름과 옛 이름은 OSM 태그 그대로이고, 길이·개통 연도는 검증하지 못해 넣지 않았어요.</li>
-      <li>울릉도·독도는 지도 범위 밖이에요.</li>
-    </ul>
-  </details>
-
-  <p class="sources">
-    출처: OpenStreetMap 고속국도 노선 (Overpass API, 2026-11-10 조회)
-    © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, ODbL ·
-    해안선·경계: Natural Earth 10m
-  </p>
-  <p class="credit">
-    <!--
-      공식 블로그 URL 자리.
-      네이버 블로그 주소가 정해지면 BLOG_URL만 실제 주소로 바꾸고 이 주석을 푸세요.
-      지금은 링크를 만들지 않습니다.
-      <a href="BLOG_URL" target="_blank" rel="noopener">공식 블로그</a>
-    -->
-    원작 <a href="https://github.com/han-ent/highway-map" target="_blank" rel="noopener">han-ent</a>
-  </p>
+  <footer class="foot">
+    <p class="sources">
+      출처: OpenStreetMap 고속국도 노선 (Overpass API, 2026-11-10 조회)
+      © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, ODbL ·
+      해안선·경계: Natural Earth 10m
+    </p>
+    <p class="credit">
+      <!--
+        공식 블로그 URL 자리.
+        네이버 블로그 주소가 정해지면 BLOG_URL만 실제 주소로 바꾸고 이 주석을 푸세요.
+        지금은 링크를 만들지 않습니다.
+        <a href="BLOG_URL" target="_blank" rel="noopener">공식 블로그</a>
+      -->
+      원작 <a href="https://github.com/han-ent/highway-map" target="_blank" rel="noopener">han-ent</a>
+    </p>
+  </footer>
 
 <script>
-const PAL = ["#2563eb","#dc2626","#16a34a","#d97706","#7c3aed","#0891b2","#db2777","#65a30d","#ea580c","#4f46e5","#0d9488","#b45309"];
+const PAL = ["#F5C400","#19B5FF","#FF4B2B","#8FDB00","#FF4FAE","#8B6CFF","#00D6A3","#FF7A00","#4C7DFF","#FF3D6E","#C6DC00","#FF8C5A"];
 const NOTES = {
   "광주~대구선": "옛 이름 88올림픽고속도로. ‘달빛고속도로’라는 별칭으로도 불려요.",
   "무안~광주선": "광주~대구선과 같은 12번을 함께 써요.",
@@ -187,13 +440,25 @@ const NOTES = {
   "서산~영덕선": "옛 이름 당진~영덕선이에요.",
   "수도권제1순환선": "옛 이름 서울외곽순환선이에요.",
 };
+const SVGNS = "http://www.w3.org/2000/svg";
 const KMAX = 12;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 let D, COLOR, LINES, ORDER, CANDS, BBOX;
 let view = { k: 1, tx: 0, ty: 0 };
 let sel = null;
+let hover = null;
+let drawnFor = null;
 let badges = [];
-let cw = 700;
+let panelKey = "";
+let hoverTimer = 0;
+let drawToken = 0;
 
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
 function commonName(nm) {
   let s = nm, tail = "";
   if (s.endsWith("의 지선")) { s = s.slice(0, -4); tail = " 지선"; }
@@ -219,6 +484,7 @@ function prio(i) {
   if (n === 1 || (n < 100 && n % 5 === 0)) return 0;
   return n < 100 ? 1 : 2;
 }
+function emphIndex() { return hover !== null ? hover : sel; }
 function clampView(v) {
   const k = Math.min(KMAX, Math.max(1, v.k));
   const tx = Math.min(0, Math.max(D.W * (1 - k), v.tx));
@@ -232,113 +498,297 @@ function segDist(px, py, ax, ay, bx, by) {
   t = Math.max(0, Math.min(1, t));
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
+function metrics() {
+  const el = document.getElementById("map");
+  const cw = el.clientWidth || 700;
+  const ch = el.clientHeight || 480;
+  const ppu = Math.min(cw / D.W, ch / D.H);
+  return { cw, ch, ppu, ox: (cw - D.W * ppu) / 2, oy: (ch - D.H * ppu) / 2 };
+}
+function shieldBox(ref) {
+  return { w: ref.length >= 3 ? 42 : ref.length === 2 ? 34 : 28, h: 30 };
+}
+function shieldPath(cx, cy, w) {
+  const l = cx - w / 2, r = cx + w / 2, top = cy - 13, shoulder = cy + 5, tip = cy + 16, rad = 3.5;
+  return `M${l + rad} ${top}H${r - rad}Q${r} ${top} ${r} ${top + rad}V${shoulder}L${cx} ${tip}L${l} ${shoulder}V${top + rad}Q${l} ${top} ${l + rad} ${top}Z`;
+}
+function routeColor(i) { return COLOR[D.R[i][0]]; }
 
 function computeBadges() {
-  const box = document.getElementById("map");
-  const r = box.getBoundingClientRect();
-  cw = r.width || 700;
-  const ch = cw * D.H / D.W;
-  const ppu = cw / D.W;
+  const { cw, ch, ppu, ox, oy } = metrics();
   const { k, tx, ty } = view;
+  const emph = emphIndex();
+  const cityScreen = D.cities.filter((c) => c[3] === 1 || k >= 2.2).map((c) => ({
+    x: ox + (c[1] * k + tx) * ppu,
+    y: oy + (c[2] * k + ty) * ppu,
+    name: c[0],
+  }));
   const out = [];
-  const order = sel !== null ? [sel, ...ORDER.filter(i => i !== sel)] : ORDER;
+  const order = emph !== null ? [emph, ...ORDER.filter((i) => i !== emph)] : ORDER;
   const maxper = k < 1.6 ? 1 : k < 4 ? 2 : 3;
   for (const i of order) {
     const ref = D.R[i][0];
-    const w = 12 + 7.5 * ref.length;
+    const { w, h } = shieldBox(ref);
     const mine = [];
     for (const c of CANDS[i]) {
-      const sx = (c[0] * k + tx) * ppu, sy = (c[1] * k + ty) * ppu;
-      if (sx < w / 2 + 2 || sx > cw - w / 2 - 2 || sy < 12 || sy > ch - 12) continue;
-      if (out.some(p => Math.abs(sx - p.sx) < (w + p.w) / 2 + 4 && Math.abs(sy - p.sy) < 23)) continue;
-      if (mine.some(m => Math.hypot(sx - m[0], sy - m[1]) < 170)) continue;
-      out.push({ i, sx, sy, w });
+      const sx = ox + (c[0] * k + tx) * ppu;
+      const sy = oy + (c[1] * k + ty) * ppu;
+      if (sx < w / 2 + 2 || sx > cw - w / 2 - 2 || sy < 16 || sy > ch - 20) continue;
+      const blocked = cityScreen.some((city) => {
+        const lw = Math.max(22, city.name.length * 13);
+        const left = city.x - 10, right = city.x + 8 + lw, top = city.y - 18, bottom = city.y + 8;
+        return sx + w / 2 > left && sx - w / 2 < right && sy + 16 > top && sy - 14 < bottom;
+      });
+      if (blocked) continue;
+      if (out.some((p) => Math.abs(sx - p.sx) < (w + p.w) / 2 + 5 && Math.abs(sy - p.sy) < 30)) continue;
+      if (mine.some((m) => Math.hypot(sx - m[0], sy - m[1]) < 170)) continue;
+      out.push({ i, sx, sy, w, h });
       mine.push([sx, sy]);
-      if (mine.length >= (i === sel ? 3 : maxper)) break;
+      if (mine.length >= (i === emph ? 3 : maxper)) break;
     }
   }
   badges = out;
-  return { ppu, ch };
+  return { ppu, ox, oy };
+}
+
+function fxEls() {
+  return {
+    glow: document.getElementById("glow"),
+    tracer: document.getElementById("tracer"),
+    pulse: document.getElementById("pulse"),
+  };
+}
+function clearDash(el) {
+  el.style.transition = "none";
+  el.style.strokeDasharray = "";
+  el.style.strokeDashoffset = "";
+}
+function paintRoutes() {
+  const hot = emphIndex();
+  const world = document.getElementById("world");
+  if (!world) return;
+  world.querySelectorAll("path.casing, path.route").forEach((p) => {
+    const i = Number(p.dataset.i);
+    const on = hot === i;
+    const dim = hot !== null && !on;
+    const trunk = prio(i) === 0;
+    if (p.classList.contains("casing")) {
+      p.setAttribute("stroke-width", on ? 8.5 : trunk ? 4.6 : 3.3);
+      p.setAttribute("opacity", dim ? "0.28" : "0.92");
+    } else {
+      p.setAttribute("stroke-width", on ? 3.3 : trunk ? 2.35 : 1.55);
+      p.setAttribute("opacity", dim ? "0.16" : "1");
+    }
+  });
+  const { glow, tracer, pulse } = fxEls();
+  if (hot === null) {
+    glow.classList.remove("is-live");
+    glow.setAttribute("d", "");
+    tracer.setAttribute("d", "");
+    pulse.setAttribute("d", "");
+    clearDash(glow);
+    clearDash(tracer);
+    drawnFor = null;
+    return;
+  }
+  const d = D.R[hot][4];
+  const color = routeColor(hot);
+  glow.setAttribute("stroke", color);
+  tracer.setAttribute("stroke", color);
+  glow.classList.add("is-live");
+  if (drawnFor === hot) return;
+  drawnFor = hot;
+  const token = ++drawToken;
+  glow.setAttribute("d", d);
+  tracer.setAttribute("d", d);
+  pulse.setAttribute("d", "");
+  world.appendChild(glow);
+  world.appendChild(tracer);
+  world.appendChild(pulse);
+  if (reduceMotion) {
+    clearDash(glow);
+    clearDash(tracer);
+    return;
+  }
+  for (const el of [glow, tracer]) {
+    el.style.transition = "none";
+    el.style.strokeDasharray = "100";
+    el.style.strokeDashoffset = "100";
+  }
+  void tracer.getBoundingClientRect();
+  requestAnimationFrame(() => {
+    if (token !== drawToken) return;
+    for (const el of [glow, tracer]) {
+      el.style.transition = "stroke-dashoffset 980ms cubic-bezier(.16,.84,.28,1)";
+      el.style.strokeDashoffset = "0";
+    }
+  });
+  const startPulse = () => {
+    if (token !== drawToken || drawnFor !== hot) return;
+    pulse.setAttribute("d", d);
+    pulse.setAttribute("stroke", "#ffffff");
+  };
+  tracer.addEventListener("transitionend", (ev) => {
+    if (ev.propertyName !== "stroke-dashoffset") return;
+    startPulse();
+  }, { once: true });
+  setTimeout(startPulse, 1040);
 }
 
 function render() {
   const base = document.getElementById("base");
   const overlay = document.getElementById("overlay");
-  const panel = document.getElementById("panel");
   const { k, tx, ty } = view;
-  const { ppu } = computeBadges();
-
+  const { ppu, ox, oy } = computeBadges();
   let g = base.querySelector("g#world");
   if (!g) {
     base.innerHTML = "";
-    g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g = document.createElementNS(SVGNS, "g");
     g.id = "world";
-    const prk = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    prk.setAttribute("d", D.prk); prk.setAttribute("fill", "var(--prk)"); prk.setAttribute("stroke", "var(--border)");
-    prk.setAttribute("stroke-width", "0.8"); prk.setAttribute("vector-effect", "non-scaling-stroke");
-    const kor = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    kor.setAttribute("d", D.kor); kor.setAttribute("fill", "var(--land)"); kor.setAttribute("stroke", "var(--border-strong)");
-    kor.setAttribute("stroke-width", "0.8"); kor.setAttribute("vector-effect", "non-scaling-stroke");
-    g.appendChild(prk); g.appendChild(kor);
+    const prk = document.createElementNS(SVGNS, "path");
+    prk.setAttribute("d", D.prk);
+    prk.setAttribute("fill", "var(--prk)");
+    prk.setAttribute("stroke", "#6e8f80");
+    prk.setAttribute("stroke-width", "1");
+    prk.setAttribute("vector-effect", "non-scaling-stroke");
+    const kor = document.createElementNS(SVGNS, "path");
+    kor.setAttribute("d", D.kor);
+    kor.setAttribute("fill", "var(--land)");
+    kor.setAttribute("stroke", "#d7ebe0");
+    kor.setAttribute("stroke-width", "1.35");
+    kor.setAttribute("vector-effect", "non-scaling-stroke");
+    g.appendChild(prk);
+    g.appendChild(kor);
     for (const i of ORDER.slice().reverse()) {
-      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      p.setAttribute("d", D.R[i][4]); p.setAttribute("fill", "none");
-      p.setAttribute("stroke", COLOR[D.R[i][0]]); p.setAttribute("stroke-linecap", "round");
-      p.setAttribute("stroke-linejoin", "round"); p.setAttribute("vector-effect", "non-scaling-stroke");
-      p.dataset.i = String(i); p.classList.add("route");
+      const casing = document.createElementNS(SVGNS, "path");
+      casing.setAttribute("d", D.R[i][4]);
+      casing.setAttribute("fill", "none");
+      casing.setAttribute("stroke", "#02150f");
+      casing.setAttribute("stroke-linecap", "round");
+      casing.setAttribute("stroke-linejoin", "round");
+      casing.setAttribute("vector-effect", "non-scaling-stroke");
+      casing.dataset.i = String(i);
+      casing.classList.add("casing");
+      g.appendChild(casing);
+      const p = document.createElementNS(SVGNS, "path");
+      p.setAttribute("d", D.R[i][4]);
+      p.setAttribute("fill", "none");
+      p.setAttribute("stroke", "var(--line)");
+      p.setAttribute("stroke-linecap", "round");
+      p.setAttribute("stroke-linejoin", "round");
+      p.setAttribute("vector-effect", "non-scaling-stroke");
+      p.dataset.i = String(i);
+      p.classList.add("route");
+      g.appendChild(p);
+    }
+    for (const id of ["glow", "tracer", "pulse"]) {
+      const p = document.createElementNS(SVGNS, "path");
+      p.id = id;
+      p.setAttribute("pathLength", "100");
       g.appendChild(p);
     }
     base.appendChild(g);
     base.setAttribute("viewBox", `0 0 ${D.W} ${D.H}`);
   }
   g.setAttribute("transform", `translate(${tx} ${ty}) scale(${k})`);
-  g.querySelectorAll("path.route").forEach(p => {
-    const i = Number(p.dataset.i);
-    p.setAttribute("stroke-width", sel === i ? 5 : prio(i) === 0 ? 2.6 : 1.8);
-    p.setAttribute("opacity", sel === null || sel === i ? 1 : 0.22);
-  });
+  paintRoutes();
 
+  const emph = emphIndex();
   let html = "";
-  D.cities.filter(c => c[3] === 1 || k >= 2.2).forEach(c => {
-    const x = (c[1] * k + tx) * ppu, y = (c[2] * k + ty) * ppu;
-    html += `<circle cx="${x}" cy="${y}" r="2.5" fill="var(--text2)"/>`;
-    html += `<text x="${x + 5}" y="${y - 4}" font-size="${c[3] === 1 ? 12 : 10.5}" fill="var(--text2)" stroke="var(--halo)" stroke-width="3" paint-order="stroke" font-family="var(--font)">${c[0]}</text>`;
+  D.cities.filter((c) => c[3] === 1 || k >= 2.2).forEach((c) => {
+    const x = ox + (c[1] * k + tx) * ppu;
+    const y = oy + (c[2] * k + ty) * ppu;
+    const major = c[3] === 1;
+    html += `<circle cx="${x}" cy="${y}" r="2.4" fill="${major ? "#ffc857" : "#d5e6da"}"/>`;
+    html += `<text x="${x + 5}" y="${y - 4}" font-size="${major ? 12.5 : 11}" font-weight="700" fill="${major ? "#ffc857" : "#f4f1e4"}" stroke="#04281a" stroke-width="3.5" paint-order="stroke">${esc(c[0])}</text>`;
   });
-  badges.forEach((b, n) => {
+  badges.forEach((b) => {
     const ref = D.R[b.i][0];
-    const dim = sel !== null && sel !== b.i;
-    html += `<g opacity="${dim ? 0.35 : 1}" data-badge="${b.i}">`;
-    html += `<rect x="${b.sx - b.w / 2}" y="${b.sy - 10}" width="${b.w}" height="20" rx="6" fill="${COLOR[ref]}" stroke="var(--halo)" stroke-width="${sel === b.i ? 3 : 1.5}"/>`;
-    html += `<text x="${b.sx}" y="${b.sy + 4.2}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="var(--font)">${ref}</text></g>`;
+    const on = emph === b.i;
+    const dim = emph !== null && !on;
+    const color = routeColor(b.i);
+    const d = shieldPath(b.sx, b.sy, b.w);
+    const halo = on ? `<path d="${d}" fill="none" stroke="${color}" stroke-width="8" stroke-linejoin="round" opacity="0.7"/>` : "";
+    const cap = on ? "" : `<path d="M${b.sx - b.w / 2 + 5} ${b.sy - 9.2}H${b.sx + b.w / 2 - 5}" stroke="#E2A322" stroke-width="2.25" stroke-linecap="round"/>`;
+    html += `<g opacity="${dim ? 0.36 : 1}">${halo}<path d="${d}" fill="${on ? color : "#F7F4EA"}" stroke="${on ? "#FFF8E8" : "#06281A"}" stroke-width="${on ? 1.7 : 1.2}" stroke-linejoin="round"/>${cap}<text x="${b.sx}" y="${b.sy + 1}" text-anchor="middle" font-size="${ref.length > 2 ? 11 : 12.5}" font-weight="800" fill="#06281A">${esc(ref)}</text></g>`;
   });
   overlay.innerHTML = html;
-
-  if (sel !== null) {
-    const r = D.R[sel];
-    panel.style.display = "block";
-    panel.innerHTML = `<div class="row"><span class="badge" style="background:${COLOR[r[0]]}">${r[0]}</span><span class="name">${commonName(r[1])}</span><button type="button" class="close" id="panelClose">닫기</button></div>` +
-      `<div class="meta">OSM 이름: 고속국도 ${r[1]}${r[2] ? ` · 옛 이름 ${r[2]}` : ""}${r[3] ? ` · 별칭 ${r[3]}` : ""}</div>` +
-      (NOTES[r[1]] ? `<div class="note">${NOTES[r[1]]}</div>` : "");
-    document.getElementById("panelClose").onclick = (e) => { e.stopPropagation(); setSel(null); };
-    panel.onpointerdown = (e) => e.stopPropagation();
-    panel.onpointerup = (e) => e.stopPropagation();
-  } else {
-    panel.style.display = "none";
-    panel.innerHTML = "";
-  }
+  paintPanel();
+  document.querySelectorAll("#routeTable tr").forEach((tr) => {
+    tr.classList.toggle("is-on", emph !== null && tr.dataset.i === String(emph));
+  });
   const find = document.getElementById("find");
-  if (find.value !== (sel !== null ? String(sel) : "")) find.value = sel !== null ? String(sel) : "";
+  const want = sel !== null ? String(sel) : "";
+  if (find.value !== want) find.value = want;
 }
 
-function setView(f) { view = clampView(typeof f === "function" ? f(view) : f); render(); }
-function setSel(i) { sel = i; render(); }
+function paintPanel() {
+  const panel = document.getElementById("panel");
+  const shown = emphIndex();
+  const key = shown === null ? "" : `${shown}:${sel === shown ? "lock" : "peek"}`;
+  if (key === panelKey) return;
+  panelKey = key;
+  if (shown === null) {
+    panel.hidden = true;
+    panel.innerHTML = "";
+    return;
+  }
+  const r = D.R[shown];
+  const color = routeColor(shown);
+  panel.hidden = false;
+  panel.style.setProperty("--c", color);
+  const locked = sel === shown;
+  panel.innerHTML =
+    `<p class="kicker">${locked ? "선택한 노선" : "미리보기"}</p>` +
+    `<div class="row"><span class="badge">${esc(r[0])}</span><span class="name">${esc(commonName(r[1]))}</span>` +
+    (locked ? `<button type="button" class="close" id="panelClose">닫기</button>` : "") +
+    `</div>` +
+    `<p class="meta">OSM 이름: 고속국도 ${esc(r[1])}${r[2] ? ` · 옛 이름 ${esc(r[2])}` : ""}${r[3] ? ` · 별칭 ${esc(r[3])}` : ""}</p>` +
+    (NOTES[r[1]] ? `<p class="note">${esc(NOTES[r[1]])}</p>` : "");
+  const close = document.getElementById("panelClose");
+  if (close) close.onclick = () => setSel(null);
+}
 
+function announce(i) {
+  const live = document.getElementById("live");
+  live.textContent = i === null ? "선택을 해제했어요." : `${D.R[i][0]} ${commonName(D.R[i][1])}`;
+}
+function revealPanel() {
+  const panel = document.getElementById("panel");
+  if (panel.hidden || window.innerWidth >= 960) return;
+  requestAnimationFrame(() => {
+    const r = panel.getBoundingClientRect();
+    if (r.bottom > window.innerHeight - 6 || r.top < 8) {
+      panel.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+    }
+  });
+}
+function setView(f) {
+  view = clampView(typeof f === "function" ? f(view) : f);
+  render();
+}
+function setHover(i) {
+  if (hover === i) return;
+  hover = i;
+  render();
+}
+function setSel(i) {
+  sel = i;
+  hover = null;
+  clearTimeout(hoverTimer);
+  if (i === null) drawnFor = null;
+  announce(i);
+  render();
+  if (i !== null) revealPanel();
+}
 function zoomBy(f) {
-  setView(v => {
-    const cx = D.W / 2, cy = D.H / 2;
-    const mx = (cx - v.tx) / v.k, my = (cy - v.ty) / v.k;
+  setView((v) => {
+    const { ppu, ox, oy, cw, ch } = metrics();
+    const cx = cw / 2, cy = ch / 2;
+    const mx = ((cx - ox) / ppu - v.tx) / v.k;
+    const my = ((cy - oy) / ppu - v.ty) / v.k;
     const nk = Math.min(KMAX, Math.max(1, v.k * f));
-    return { k: nk, tx: cx - mx * nk, ty: cy - my * nk };
+    return { k: nk, tx: (cx - ox) / ppu - mx * nk, ty: (cy - oy) / ppu - my * nk };
   });
 }
 function focus(i) {
@@ -348,7 +798,31 @@ function focus(i) {
   const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
   view = clampView({ k: nk, tx: D.W / 2 - cx * nk, ty: D.H / 2 - cy * nk });
   sel = i;
+  hover = null;
+  clearTimeout(hoverTimer);
+  drawnFor = null;
+  announce(i);
   render();
+  revealPanel();
+}
+function hitTest(p) {
+  const hitB = badges.find((b) => Math.abs(p.x - b.sx) < b.w / 2 + 7 && p.y > b.sy - 16 && p.y < b.sy + 18);
+  if (hitB) return hitB.i;
+  const { ppu, ox, oy } = metrics();
+  const { k, tx, ty } = view;
+  const mx = ((p.x - ox) / ppu - tx) / k;
+  const my = ((p.y - oy) / ppu - ty) / k;
+  const tol = 14 / (ppu * k);
+  let best = -1, bd = tol;
+  LINES.forEach((ls, i) => {
+    ls.forEach((l) => {
+      for (let j = 1; j < l.length; j++) {
+        const dd = segDist(mx, my, l[j - 1][0], l[j - 1][1], l[j][0], l[j][1]);
+        if (dd < bd) { bd = dd; best = i; }
+      }
+    });
+  });
+  return best;
 }
 
 function setupGestures() {
@@ -357,10 +831,10 @@ function setupGestures() {
   const gesture = { moved: false, sx: 0, sy: 0, multi: false };
   const local = (e) => {
     const r = el.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+    return { x: e.clientX - r.left - el.clientLeft, y: e.clientY - r.top - el.clientTop };
   };
   el.addEventListener("pointerdown", (e) => {
-    if (e.target.closest && e.target.closest("#panel")) return;
+    if (e.target.closest && e.target.closest("button, a, select")) return;
     const p = local(e);
     el.setPointerCapture(e.pointerId);
     ptrs.set(e.pointerId, p);
@@ -371,24 +845,26 @@ function setupGestures() {
     if (!ptrs.has(e.pointerId)) return;
     const p = local(e);
     const prev = ptrs.get(e.pointerId);
-    const ppu = cw / D.W;
+    const { ppu, ox, oy } = metrics();
     if (ptrs.size === 1) {
       if (Math.hypot(p.x - gesture.sx, p.y - gesture.sy) > 6) gesture.moved = true;
       if (gesture.moved) {
         const dx = (p.x - prev.x) / ppu, dy = (p.y - prev.y) / ppu;
-        setView(v => ({ k: v.k, tx: v.tx + dx, ty: v.ty + dy }));
+        setView((v) => ({ k: v.k, tx: v.tx + dx, ty: v.ty + dy }));
       }
       ptrs.set(e.pointerId, p);
     } else if (ptrs.size === 2) {
-      const others = [...ptrs.entries()].filter(([id]) => id !== e.pointerId);
-      const o = others[0][1];
-      const d0 = Math.hypot(prev.x - o.x, prev.y - o.y), d1 = Math.hypot(p.x - o.x, p.y - o.y);
-      const m0x = (prev.x + o.x) / 2, m0y = (prev.y + o.y) / 2, m1x = (p.x + o.x) / 2, m1y = (p.y + o.y) / 2;
+      const o = [...ptrs.entries()].find(([id]) => id !== e.pointerId)[1];
+      const d0 = Math.hypot(prev.x - o.x, prev.y - o.y);
+      const d1 = Math.hypot(p.x - o.x, p.y - o.y);
+      const m0x = (prev.x + o.x) / 2, m0y = (prev.y + o.y) / 2;
+      const m1x = (p.x + o.x) / 2, m1y = (p.y + o.y) / 2;
       const f = d0 > 0 ? d1 / d0 : 1;
-      setView(v => {
-        const mx = (m0x / ppu - v.tx) / v.k, my = (m0y / ppu - v.ty) / v.k;
+      setView((v) => {
+        const mx = ((m0x - ox) / ppu - v.tx) / v.k;
+        const my = ((m0y - oy) / ppu - v.ty) / v.k;
         const nk = Math.min(KMAX, Math.max(1, v.k * f));
-        return { k: nk, tx: m1x / ppu - mx * nk, ty: m1y / ppu - my * nk };
+        return { k: nk, tx: (m1x - ox) / ppu - mx * nk, ty: (m1y - oy) / ppu - my * nk };
       });
       gesture.moved = true;
       ptrs.set(e.pointerId, p);
@@ -399,62 +875,74 @@ function setupGestures() {
     ptrs.delete(e.pointerId);
     if (!had || ptrs.size > 0) return;
     if (gesture.moved || gesture.multi) return;
-    const p = local(e);
-    const hitB = badges.find(b => Math.abs(p.x - b.sx) < b.w / 2 + 6 && Math.abs(p.y - b.sy) < 15);
-    if (hitB) { setSel(hitB.i === sel ? null : hitB.i); return; }
-    const ppu = cw / D.W;
-    const { k, tx, ty } = view;
-    const mx = (p.x / ppu - tx) / k, my = (p.y / ppu - ty) / k;
-    const tol = 14 / (ppu * k);
-    let best = -1, bd = tol;
-    LINES.forEach((ls, i) => {
-      ls.forEach(l => {
-        for (let j = 1; j < l.length; j++) {
-          const dd = segDist(mx, my, l[j - 1][0], l[j - 1][1], l[j][0], l[j][1]);
-          if (dd < bd) { bd = dd; best = i; }
-        }
-      });
-    });
-    setSel(best >= 0 ? best : null);
+    const best = hitTest(local(e));
+    setSel(best >= 0 && best === sel ? null : (best >= 0 ? best : null));
   };
   el.addEventListener("pointerup", onUp);
   el.addEventListener("pointercancel", onUp);
   el.addEventListener("wheel", (e) => {
     e.preventDefault();
-    const r = el.getBoundingClientRect();
-    const ppu = r.width / D.W;
-    const px = e.clientX - r.left, py = e.clientY - r.top;
+    const p = local(e);
+    const { ppu, ox, oy } = metrics();
     const f = Math.exp(-e.deltaY * 0.0015);
-    setView(v => {
-      const mx = (px / ppu - v.tx) / v.k, my = (py / ppu - v.ty) / v.k;
+    setView((v) => {
+      const mx = ((p.x - ox) / ppu - v.tx) / v.k;
+      const my = ((p.y - oy) / ppu - v.ty) / v.k;
       const k = Math.min(KMAX, Math.max(1, v.k * f));
-      return { k, tx: px / ppu - mx * k, ty: py / ppu - my * k };
+      return { k, tx: (p.x - ox) / ppu - mx * k, ty: (p.y - oy) / ppu - my * k };
     });
   }, { passive: false });
+
+  if (canHover) {
+    let hoverRAF = 0;
+    let pending = null;
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch" || ptrs.size > 0 || e.buttons) return;
+      pending = local(e);
+      if (hoverRAF) return;
+      hoverRAF = requestAnimationFrame(() => {
+        hoverRAF = 0;
+        if (!pending) return;
+        const hit = hitTest(pending);
+        const next = hit >= 0 ? hit : null;
+        if (next === hover) return;
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(() => setHover(next), next === null ? 30 : 55);
+      });
+    });
+    el.addEventListener("pointerleave", () => {
+      clearTimeout(hoverTimer);
+      pending = null;
+      setHover(null);
+    });
+  }
   new ResizeObserver(() => render()).observe(el);
 }
 
 async function main() {
   const res = await fetch("data.json");
   D = await res.json();
-  const refs = [...new Set(D.R.map(r => r[0]))].sort((a, b) => Number(a) - Number(b));
-  COLOR = {}; refs.forEach((r, i) => { COLOR[r] = PAL[i % PAL.length]; });
-  LINES = D.R.map(r => parsePath(r[4]));
+  const refs = [...new Set(D.R.map((r) => r[0]))].sort((a, b) => Number(a) - Number(b));
+  COLOR = {};
+  refs.forEach((r, i) => { COLOR[r] = PAL[i % PAL.length]; });
+  LINES = D.R.map((r) => parsePath(r[4]));
   ORDER = D.R.map((_, i) => i).sort((a, b) => prio(a) - prio(b) || D.R[b][5].length - D.R[a][5].length);
-  CANDS = D.R.map(r => {
+  CANDS = D.R.map((r) => {
     const c = r[5].slice();
     const mid = (c.length - 1) / 2;
-    return c.map((p, i) => ({ p, k: Math.abs(i - mid) })).sort((a, b) => a.k - b.k).map(o => o.p);
+    return c.map((p, i) => ({ p, k: Math.abs(i - mid) })).sort((a, b) => a.k - b.k).map((o) => o.p);
   });
-  BBOX = LINES.map(ls => {
+  BBOX = LINES.map((ls) => {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    ls.forEach(l => l.forEach(p => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }));
+    ls.forEach((l) => l.forEach((p) => {
+      x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]);
+    }));
     return [x0, y0, x1, y1];
   });
 
   const find = document.getElementById("find");
   const opts = ORDER.slice().sort((a, b) => Number(D.R[a][0]) - Number(D.R[b][0]) || a - b);
-  opts.forEach(i => {
+  opts.forEach((i) => {
     const o = document.createElement("option");
     o.value = String(i);
     o.textContent = `${D.R[i][0]} · ${commonName(D.R[i][1])}`;
@@ -463,21 +951,37 @@ async function main() {
   find.onchange = () => { if (find.value !== "") focus(Number(find.value)); };
 
   const tbody = document.getElementById("routeTable");
-  opts.forEach(i => {
+  opts.forEach((i) => {
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${D.R[i][0]}</td><td>${commonName(D.R[i][1])}</td><td>고속국도 ${D.R[i][1]}</td>`;
+    tr.dataset.i = String(i);
+    tr.innerHTML = `<td><span class="mini" style="--c:${COLOR[D.R[i][0]]}">${esc(D.R[i][0])}</span></td><td>${esc(commonName(D.R[i][1]))}</td><td>고속국도 ${esc(D.R[i][1])}</td>`;
+    tr.addEventListener("click", () => focus(i));
     tbody.appendChild(tr);
   });
 
   document.getElementById("btnZoomIn").onclick = () => zoomBy(1.7);
   document.getElementById("btnZoomOut").onclick = () => zoomBy(1 / 1.7);
-  document.getElementById("btnReset").onclick = () => { view = { k: 1, tx: 0, ty: 0 }; sel = null; render(); };
+  document.getElementById("btnReset").onclick = () => {
+    view = { k: 1, tx: 0, ty: 0 };
+    sel = null;
+    hover = null;
+    drawnFor = null;
+    clearTimeout(hoverTimer);
+    announce(null);
+    render();
+  };
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && (sel !== null || hover !== null)) setSel(null);
+  });
 
   setupGestures();
   render();
 }
-main().catch(err => {
-  document.body.insertAdjacentHTML("afterbegin", `<p style="color:#b91c1c">지도 데이터를 불러오지 못했어요: ${err}</p>`);
+main().catch((err) => {
+  const p = document.createElement("p");
+  p.className = "load-error";
+  p.textContent = `지도 데이터를 불러오지 못했어요: ${err}`;
+  document.body.prepend(p);
 });
 </script>
 </body>
