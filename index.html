@@ -3,6 +3,25 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<script>
+(function () {
+  var lang = "ko";
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    if (q) q = String(q).toLowerCase();
+    if (q === "en" || q === "ko") {
+      lang = q;
+      localStorage.setItem("highway-map-lang", lang);
+    } else {
+      var saved = localStorage.getItem("highway-map-lang");
+      if (saved === "en" || saved === "ko") lang = saved;
+    }
+  } catch (e) {}
+  document.documentElement.lang = lang;
+  if (lang === "en") document.documentElement.classList.add("i18n-pending");
+  window.__HM_LANG = lang;
+})();
+</script>
 <title>대한민국 고속도로 번호 지도</title>
 <meta name="description" content="실제 노선 모양 그대로 그린 대한민국 고속도로 번호 지도. 번호나 선을 고르면 그 노선 색이 빛나고 이름이 나옵니다." />
 <meta name="theme-color" content="#121614" />
@@ -215,6 +234,15 @@
     box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.28);
   }
   #panel .name { font-weight: 800; font-size: 1.12rem; line-height: 1.35; }
+  #panel .titles { min-width: 0; }
+  #panel .name-ko {
+    display: block;
+    margin-top: 1px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
   #panel .close {
     margin-left: auto;
     cursor: pointer;
@@ -289,6 +317,47 @@
     padding: 10px 12px;
     margin: 0 0 10px;
   }
+  html.i18n-pending body { visibility: hidden; }
+  .brand-copy { min-width: 0; flex: 1; }
+  .brand-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand-top .eyebrow { min-width: 0; }
+  .lang {
+    flex: none;
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 999px;
+    overflow: hidden;
+    background: #06281a;
+  }
+  .lang button {
+    min-height: 28px;
+    min-width: 34px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, .86);
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: .02em;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lang button + button { box-shadow: inset 1px 0 0 rgba(255, 255, 255, .22); }
+  .lang button[aria-pressed="true"] {
+    background: var(--amber);
+    color: #06281a;
+  }
+  .lang button:hover { color: var(--amber-2); }
+  .lang button[aria-pressed="true"]:hover { color: #06281a; }
   @media (min-width: 960px) {
     body { padding: 22px 28px 36px; }
     .gantry {
@@ -342,62 +411,68 @@
         <path fill="#F0B429" d="M8 7h24l3 5.2H5z"/>
         <path fill="#06281A" d="M18.3 14.2h3.1v8.6h3.6v2.4h-10.4v-2.4h3.7z"/>
       </svg>
-      <div>
-        <p class="eyebrow">대한민국 고속국도</p>
-        <h1>고속도로 번호 지도</h1>
+      <div class="brand-copy">
+        <div class="brand-top">
+          <p class="eyebrow" data-i18n="eyebrow">대한민국 고속국도</p>
+          <div class="lang" role="group" data-i18n-aria="langLabel" aria-label="언어">
+            <button type="button" id="langKo" aria-pressed="true" lang="ko" aria-label="한국어">한</button>
+            <button type="button" id="langEn" aria-pressed="false" lang="en" aria-label="English">EN</button>
+          </div>
+        </div>
+        <h1 data-i18n="heading">고속도로 번호 지도</h1>
       </div>
     </div>
-    <p class="lead">실제 노선을 표지판 위에 그렸어요. 번호나 선을 누르면 이름이 나오고, 그 길이 빛나며 이어집니다.</p>
+    <p class="lead" data-i18n="lead">실제 노선을 표지판 위에 그렸어요. 번호나 선을 누르면 이름이 나오고, 그 길이 빛나며 이어집니다.</p>
     <div class="toolbar">
       <div class="field">
-        <label for="find">노선 찾기</label>
-        <select id="find"><option value="">번호·이름 선택</option></select>
+        <label for="find" data-i18n="findLabel">노선 찾기</label>
+        <select id="find"><option value="" data-i18n="findPlaceholder">번호·이름 선택</option></select>
       </div>
       <div class="actions">
-        <button type="button" id="btnZoomIn">확대</button>
-        <button type="button" id="btnZoomOut">축소</button>
-        <button type="button" id="btnReset">전체 보기</button>
+        <button type="button" id="btnZoomIn" data-i18n="zoomIn">확대</button>
+        <button type="button" id="btnZoomOut" data-i18n="zoomOut">축소</button>
+        <button type="button" id="btnReset" data-i18n="showAll">전체 보기</button>
       </div>
     </div>
   </header>
   <p id="live" class="sr-only" aria-live="polite"></p>
 
   <div class="layout">
-    <div id="map" aria-label="고속도로 지도">
+    <div id="map" data-i18n-aria="mapLabel" aria-label="고속도로 지도">
       <svg id="base" viewBox="0 0 1108 1541" preserveAspectRatio="xMidYMid meet"></svg>
       <div class="grain" aria-hidden="true"></div>
       <svg id="overlay"></svg>
     </div>
-    <p class="hint">전국 보기에는 큰 번호만 보이고, 확대하면 지선·순환선과 도시 이름이 더 나타나요. 목록에서 고르면 그 구간으로 확대됩니다.</p>
+    <p class="hint" data-i18n="hint">전국 보기에는 큰 번호만 보이고, 확대하면 지선·순환선과 도시 이름이 더 나타나요. 목록에서 고르면 그 구간으로 확대됩니다.</p>
     <div class="side">
     <div id="panel" hidden></div>
     <aside class="dossier">
       <details>
-        <summary>번호 붙이는 규칙</summary>
+        <summary data-i18n="rulesTitle">번호 붙이는 규칙</summary>
         <ul>
-          <li>남북으로 달리는 노선은 홀수, 동서로 달리는 노선은 짝수예요.</li>
-          <li>남북 노선은 서쪽에서 동쪽으로, 동서 노선은 남쪽에서 북쪽으로 갈수록 번호가 커져요. 예: 서해안 15 → 중앙 55 → 동해 65, 남해 10 → 영동 50.</li>
-          <li>큰 간선은 끝자리가 5(남북)나 0(동서)이고, 그 사이 보조 간선은 다른 끝자리를 써요.</li>
-          <li>세 자리는 지선(앞 두 자리가 본선 번호, 예: 104 남해제2지선)이나 순환선(100 수도권제1순환, 600 부산외곽순환)이에요.</li>
-          <li>경부선만 상징성 때문에 예외로 1번이에요.</li>
+          <li data-i18n="rules.0">남북으로 달리는 노선은 홀수, 동서로 달리는 노선은 짝수예요.</li>
+          <li data-i18n="rules.1">남북 노선은 서쪽에서 동쪽으로, 동서 노선은 남쪽에서 북쪽으로 갈수록 번호가 커져요. 예: 서해안 15 → 중앙 55 → 동해 65, 남해 10 → 영동 50.</li>
+          <li data-i18n="rules.2">큰 간선은 끝자리가 5(남북)나 0(동서)이고, 그 사이 보조 간선은 다른 끝자리를 써요.</li>
+          <li data-i18n="rules.3">세 자리는 지선(앞 두 자리가 본선 번호, 예: 104 남해제2지선)이나 순환선(100 수도권제1순환, 600 부산외곽순환)이에요.</li>
+          <li data-i18n="rules.4">경부선만 상징성 때문에 예외로 1번이에요.</li>
         </ul>
       </details>
       <details>
-        <summary>표시한 노선</summary>
+        <summary data-i18n="routesTitle">표시한 노선</summary>
         <div class="table-wrap"><table>
-          <thead><tr><th>번호</th><th>이름</th><th>OSM 이름</th></tr></thead>
+          <thead><tr><th data-i18n="colNumber">번호</th><th data-i18n="colName">이름</th><th data-i18n="osmName">OSM 이름</th></tr></thead>
           <tbody id="routeTable"></tbody>
         </table></div>
       </details>
       <details>
-        <summary>확인이 필요한 부분</summary>
+        <summary data-i18n="caveatsTitle">확인이 필요한 부분</summary>
         <ul>
-          <li>선형은 OpenStreetMap에 그려진 개통 구간 기준이고, 공사 중 구간은 뺐어요. 그래서 14·20·29·65번 등은 중간이 끊겨 보여요.</li>
-          <li>같은 번호를 여러 노선이 함께 써요: 12번(무안~광주·광주~대구), 35번(통영~대전·중부), 17번(평택~파주·익산~평택·지선), 171번(용인~서울·오산~화성).</li>
-          <li>52번은 광주~원주선(경기 광주)이고, 세종~포천선은 29번이에요.</li>
-          <li>40번의 OSM 이름은 평택~영월선이에요. 예전 이름 평택~제천선에서 바뀐 공식 시점은 확인하지 못했어요.</li>
-          <li>노선 이름과 옛 이름은 OSM 태그 그대로이고, 길이·개통 연도는 검증하지 못해 넣지 않았어요.</li>
-          <li>울릉도·독도는 지도 범위 밖이에요.</li>
+          <li data-i18n="caveats.0">선형은 OpenStreetMap에 그려진 개통 구간 기준이고, 공사 중 구간은 뺐어요. 그래서 14·20·29·65번 등은 중간이 끊겨 보여요.</li>
+          <li data-i18n="caveats.1">같은 번호를 여러 노선이 함께 써요: 12번(무안~광주·광주~대구), 35번(통영~대전·중부), 17번(평택~파주·익산~평택·지선), 171번(용인~서울·오산~화성).</li>
+          <li data-i18n="caveats.2">52번은 광주~원주선(경기 광주)이고, 세종~포천선은 29번이에요.</li>
+          <li data-i18n="caveats.3">40번의 OSM 이름은 평택~영월선이에요. 예전 이름 평택~제천선에서 바뀐 공식 시점은 확인하지 못했어요.</li>
+          <li data-i18n="caveats.4">노선 이름과 옛 이름은 OSM 태그 그대로이고, 길이·개통 연도는 검증하지 못해 넣지 않았어요.</li>
+          <li data-i18n="caveats.5">울릉도·독도는 지도 범위 밖이에요.</li>
         </ul>
       </details>
     </aside>
@@ -406,9 +481,9 @@
 
   <footer class="foot">
     <p class="sources">
-      출처: OpenStreetMap 고속국도 노선 (Overpass API, 2026-11-10 조회)
+      <span data-i18n="sourceOsm">출처: OpenStreetMap 고속국도 노선 (Overpass API, 2026-11-10 조회)</span>
       © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, ODbL ·
-      해안선·경계: Natural Earth 10m
+      <span data-i18n="sourceCoast">해안선·경계: Natural Earth 10m</span>
     </p>
     <p class="credit">
       <!--
@@ -417,29 +492,102 @@
         지금은 링크를 만들지 않습니다.
         <a href="BLOG_URL" target="_blank" rel="noopener">공식 블로그</a>
       -->
-      원작 <a href="https://github.com/han-ent/highway-map" target="_blank" rel="noopener">han-ent</a>
+      <span data-i18n="creditBy">원작</span> <a href="https://github.com/han-ent/highway-map" target="_blank" rel="noopener">han-ent</a>
     </p>
   </footer>
 
+<script src="src/i18n/ko.js"></script>
+<script src="src/i18n/en.js"></script>
+<script src="src/i18n/names-en.js"></script>
 <script>
 const PAL = ["#F5C400","#19B5FF","#FF4B2B","#8FDB00","#FF4FAE","#8B6CFF","#00D6A3","#FF7A00","#4C7DFF","#FF3D6E","#C6DC00","#FF8C5A"];
-const NOTES = {
-  "광주~대구선": "옛 이름 88올림픽고속도로. ‘달빛고속도로’라는 별칭으로도 불려요.",
-  "무안~광주선": "광주~대구선과 같은 12번을 함께 써요.",
-  "중부선": "35번 북쪽 구간이에요. 남쪽은 통영~대전선이 같은 35번을 써요.",
-  "통영~대전선": "35번 남쪽 구간으로, 대전 북쪽에서 중부선으로 이어져요.",
-  "함양~울산선": "OSM에는 개통 구간만 그려져 있어요. 나머지 구간 상태는 미확인이에요.",
-  "새만금~포항선": "개통된 구간만 그려져 중간이 끊겨 보여요.",
-  "동해선": "아직 이어지지 않은 구간이 있어 끊겨 보여요.",
-  "세종~포천선": "옛 이름 구리~포천선. 개통 구간만 그려져 있어요.",
-  "평택~영월선": "OSM 현재 이름은 평택~영월선이에요. 예전 이름 평택~제천선은 OSM 태그에 없어 변경 시점은 미확인이에요.",
-  "광주~원주선": "여기서 광주는 경기도 광주예요. 흔히 제2영동고속도로라고 불러요.",
-  "익산~평택선": "OSM 별칭은 서부내륙선이에요. 일부 구간만 개통돼 있어요.",
-  "평택~파주선": "17번은 평택~파주선, 익산~평택선, 평택~파주선의 지선이 함께 써요.",
-  "당진~청주선": "옛 이름 아산~청주선이에요.",
-  "서산~영덕선": "옛 이름 당진~영덕선이에요.",
-  "수도권제1순환선": "옛 이름 서울외곽순환선이에요.",
-};
+const LANG_KEY = "highway-map-lang";
+let lang = window.__HM_LANG === "en" ? "en" : "ko";
+function lookup(pack, path) {
+  let node = pack;
+  for (const part of String(path).split(".")) {
+    if (node == null) return undefined;
+    node = node[part];
+  }
+  return node;
+}
+function t(path) {
+  const primary = lang === "en" ? window.I18N_EN : window.I18N_KO;
+  const value = lookup(primary, path);
+  if (typeof value === "string" || (value && typeof value === "object")) return value;
+  const fallback = lookup(window.I18N_KO, path);
+  return fallback !== undefined ? fallback : path;
+}
+function setNamedMeta(name, content) {
+  const el = document.querySelector(`meta[name="${name}"]`);
+  if (el) el.setAttribute("content", content);
+}
+function setPropMeta(prop, content) {
+  const el = document.querySelector(`meta[property="${prop}"]`);
+  if (el) el.setAttribute("content", content);
+}
+function noteFor(name) {
+  const notes = t("notes");
+  if (!notes || typeof notes !== "object") return "";
+  return notes[name] || "";
+}
+function applyI18n() {
+  document.documentElement.lang = lang === "en" ? "en" : "ko";
+  const meta = t("meta");
+  if (meta && typeof meta === "object") {
+    document.title = meta.title;
+    setNamedMeta("description", meta.description);
+    setNamedMeta("twitter:title", meta.title);
+    setNamedMeta("twitter:description", meta.description);
+    setPropMeta("og:title", meta.title);
+    setPropMeta("og:description", meta.description);
+    setPropMeta("og:image:alt", meta.imageAlt);
+    setPropMeta("og:locale", lang === "en" ? "en_US" : "ko_KR");
+  }
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const value = t(el.getAttribute("data-i18n"));
+    if (typeof value === "string") el.textContent = value;
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    const value = t(el.getAttribute("data-i18n-aria"));
+    if (typeof value === "string") el.setAttribute("aria-label", value);
+  });
+  const koBtn = document.getElementById("langKo");
+  const enBtn = document.getElementById("langEn");
+  if (koBtn) koBtn.setAttribute("aria-pressed", lang === "ko" ? "true" : "false");
+  if (enBtn) enBtn.setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+  const errEl = document.querySelector(".load-error");
+  if (errEl && errEl.dataset.error) {
+    errEl.textContent = String(t("loadError")).replace("{error}", errEl.dataset.error);
+  }
+  if (typeof D !== "undefined" && D) {
+    const find = document.getElementById("find");
+    if (find) {
+      for (const opt of find.options) {
+        if (opt.value === "") continue;
+        const i = Number(opt.value);
+        if (!D.R[i]) continue;
+        opt.textContent = `${D.R[i][0]} · ${routeLabel(D.R[i][1])}`;
+      }
+    }
+    document.querySelectorAll("#routeTable tr").forEach((tr) => {
+      const i = Number(tr.dataset.i);
+      if (!D.R[i] || !tr.children[2]) return;
+      tr.children[1].textContent = routeLabel(D.R[i][1]);
+      tr.children[2].textContent = osmCell(D.R[i][1]);
+    });
+    panelKey = "";
+    if (sel !== null || hover !== null) announce(emphIndex());
+    render();
+  }
+  document.documentElement.classList.remove("i18n-pending");
+}
+function chooseLang(next) {
+  if ((next !== "en" && next !== "ko") || next === lang) return;
+  lang = next;
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+  applyI18n();
+}
 const SVGNS = "http://www.w3.org/2000/svg";
 const KMAX = 12;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -465,6 +613,34 @@ function commonName(nm) {
   s = s.replace(/~/g, "");
   if (!s.endsWith("지선") && s.endsWith("선")) s = s.slice(0, -1);
   return s + "고속도로" + tail;
+}
+function routeNames(osmName) {
+  const ko = commonName(osmName);
+  if (lang !== "en") return { primary: ko, secondary: "" };
+  const table = window.ROUTE_NAMES_EN && window.ROUTE_NAMES_EN.routes;
+  const en = table && table[osmName];
+  return en ? { primary: en, secondary: ko } : { primary: ko, secondary: "" };
+}
+function routeLabel(osmName) {
+  const names = routeNames(osmName);
+  return names.secondary ? `${names.primary} (${names.secondary})` : names.primary;
+}
+function cityLabel(name) {
+  if (lang !== "en") return name;
+  const table = window.ROUTE_NAMES_EN && window.ROUTE_NAMES_EN.cities;
+  return (table && table[name]) || name;
+}
+function osmCell(osmName) {
+  return lang === "en" ? osmName : `${t("expressway")} ${osmName}`;
+}
+function osmMetaHtml(r) {
+  if (lang === "en") {
+    let s = `${esc(t("osmName"))}: ${esc(r[1])}`;
+    if (r[2]) s += ` · ${esc(t("formerName"))}: ${esc(r[2])}`;
+    if (r[3]) s += ` · ${esc(t("aliasName"))}: ${esc(r[3])}`;
+    return s;
+  }
+  return `${esc(t("osmName"))}: ${esc(t("expressway"))} ${esc(r[1])}${r[2] ? ` · ${esc(t("formerName"))} ${esc(r[2])}` : ""}${r[3] ? ` · ${esc(t("aliasName"))} ${esc(r[3])}` : ""}`;
 }
 function parsePath(d) {
   const lines = [];
@@ -514,15 +690,50 @@ function shieldPath(cx, cy, w) {
 }
 function routeColor(i) { return COLOR[D.R[i][0]]; }
 
+function layoutCityLabels(ppu, ox, oy) {
+  const { k, tx, ty } = view;
+  const placed = [];
+  return D.cities.filter((c) => c[3] === 1 || k >= 2.2).map((c) => {
+    const name = cityLabel(c[0]);
+    const major = c[3] === 1;
+    const size = major ? 12.5 : 11;
+    const x = ox + (c[1] * k + tx) * ppu;
+    const y = oy + (c[2] * k + ty) * ppu;
+    const width = Math.max(24, name.length * size * 0.62);
+    const candidates = [
+      { dx: 5, dy: -4, anchor: "start" },
+      { dx: -6, dy: -4, anchor: "end" },
+      { dx: 5, dy: size + 2, anchor: "start" },
+      { dx: -6, dy: size + 2, anchor: "end" },
+    ];
+    let choice = candidates[0];
+    let box = null;
+    for (const cand of candidates) {
+      const left = cand.anchor === "end" ? x + cand.dx - width : x + cand.dx;
+      const next = { left, right: left + width, top: y + cand.dy - size, bottom: y + cand.dy + 3 };
+      const hit = placed.some((prev) => next.right > prev.left - 4 && next.left < prev.right + 4 && next.bottom > prev.top - 2 && next.top < prev.bottom + 2);
+      if (!hit) { choice = cand; box = next; break; }
+    }
+    if (!box) {
+      const left = choice.anchor === "end" ? x + choice.dx - width : x + choice.dx;
+      box = { left, right: left + width, top: y + choice.dy - size, bottom: y + choice.dy + 3 };
+    }
+    placed.push(box);
+    return { x, y, name, major, anchor: choice.anchor, dx: choice.dx, dy: choice.dy, box };
+  });
+}
+
 function computeBadges() {
   const { cw, ch, ppu, ox, oy } = metrics();
   const { k, tx, ty } = view;
   const emph = emphIndex();
-  const cityScreen = D.cities.filter((c) => c[3] === 1 || k >= 2.2).map((c) => ({
-    x: ox + (c[1] * k + tx) * ppu,
-    y: oy + (c[2] * k + ty) * ppu,
-    name: c[0],
-  }));
+  const cityScreen = lang === "en"
+    ? layoutCityLabels(ppu, ox, oy)
+    : D.cities.filter((c) => c[3] === 1 || k >= 2.2).map((c) => ({
+      x: ox + (c[1] * k + tx) * ppu,
+      y: oy + (c[2] * k + ty) * ppu,
+      name: c[0],
+    }));
   const out = [];
   const order = emph !== null ? [emph, ...ORDER.filter((i) => i !== emph)] : ORDER;
   const maxper = k < 1.6 ? 1 : k < 4 ? 2 : 3;
@@ -535,6 +746,9 @@ function computeBadges() {
       const sy = oy + (c[1] * k + ty) * ppu;
       if (sx < w / 2 + 2 || sx > cw - w / 2 - 2 || sy < 16 || sy > ch - 20) continue;
       const blocked = cityScreen.some((city) => {
+        if (city.box) {
+          return sx + w / 2 > city.box.left && sx - w / 2 < city.box.right && sy + 16 > city.box.top && sy - 14 < city.box.bottom;
+        }
         const lw = Math.max(22, city.name.length * 13);
         const left = city.x - 10, right = city.x + 8 + lw, top = city.y - 18, bottom = city.y + 8;
         return sx + w / 2 > left && sx - w / 2 < right && sy + 16 > top && sy - 14 < bottom;
@@ -695,13 +909,21 @@ function render() {
 
   const emph = emphIndex();
   let html = "";
-  D.cities.filter((c) => c[3] === 1 || k >= 2.2).forEach((c) => {
-    const x = ox + (c[1] * k + tx) * ppu;
-    const y = oy + (c[2] * k + ty) * ppu;
-    const major = c[3] === 1;
-    html += `<circle cx="${x}" cy="${y}" r="2.4" fill="${major ? "#ffc857" : "#d5e6da"}"/>`;
-    html += `<text x="${x + 5}" y="${y - 4}" font-size="${major ? 12.5 : 11}" font-weight="700" fill="${major ? "#ffc857" : "#f4f1e4"}" stroke="#04281a" stroke-width="3.5" paint-order="stroke">${esc(c[0])}</text>`;
-  });
+  if (lang === "en") {
+    layoutCityLabels(ppu, ox, oy).forEach((city) => {
+      const anchor = city.anchor === "end" ? ' text-anchor="end"' : "";
+      html += `<circle cx="${city.x}" cy="${city.y}" r="2.4" fill="${city.major ? "#ffc857" : "#d5e6da"}"/>`;
+      html += `<text x="${city.x + city.dx}" y="${city.y + city.dy}"${anchor} font-size="${city.major ? 12.5 : 11}" font-weight="700" fill="${city.major ? "#ffc857" : "#f4f1e4"}" stroke="#04281a" stroke-width="3.5" paint-order="stroke">${esc(city.name)}</text>`;
+    });
+  } else {
+    D.cities.filter((c) => c[3] === 1 || k >= 2.2).forEach((c) => {
+      const x = ox + (c[1] * k + tx) * ppu;
+      const y = oy + (c[2] * k + ty) * ppu;
+      const major = c[3] === 1;
+      html += `<circle cx="${x}" cy="${y}" r="2.4" fill="${major ? "#ffc857" : "#d5e6da"}"/>`;
+      html += `<text x="${x + 5}" y="${y - 4}" font-size="${major ? 12.5 : 11}" font-weight="700" fill="${major ? "#ffc857" : "#f4f1e4"}" stroke="#04281a" stroke-width="3.5" paint-order="stroke">${esc(c[0])}</text>`;
+    });
+  }
   badges.forEach((b) => {
     const ref = D.R[b.i][0];
     const on = emph === b.i;
@@ -738,20 +960,25 @@ function paintPanel() {
   panel.hidden = false;
   panel.style.setProperty("--c", color);
   const locked = sel === shown;
+  const note = noteFor(r[1]);
+  const heading = routeNames(r[1]);
+  const nameHtml = heading.secondary
+    ? `<span class="titles"><span class="name">${esc(heading.primary)}</span><span class="name-ko">${esc(heading.secondary)}</span></span>`
+    : `<span class="name">${esc(heading.primary)}</span>`;
   panel.innerHTML =
-    `<p class="kicker">${locked ? "선택한 노선" : "미리보기"}</p>` +
-    `<div class="row"><span class="badge">${esc(r[0])}</span><span class="name">${esc(commonName(r[1]))}</span>` +
-    (locked ? `<button type="button" class="close" id="panelClose">닫기</button>` : "") +
+    `<p class="kicker">${locked ? t("panelSelected") : t("panelPreview")}</p>` +
+    `<div class="row"><span class="badge">${esc(r[0])}</span>${nameHtml}` +
+    (locked ? `<button type="button" class="close" id="panelClose">${esc(t("panelClose"))}</button>` : "") +
     `</div>` +
-    `<p class="meta">OSM 이름: 고속국도 ${esc(r[1])}${r[2] ? ` · 옛 이름 ${esc(r[2])}` : ""}${r[3] ? ` · 별칭 ${esc(r[3])}` : ""}</p>` +
-    (NOTES[r[1]] ? `<p class="note">${esc(NOTES[r[1]])}</p>` : "");
+    `<p class="meta">${osmMetaHtml(r)}</p>` +
+    (note ? `<p class="note">${esc(note)}</p>` : "");
   const close = document.getElementById("panelClose");
   if (close) close.onclick = () => setSel(null);
 }
 
 function announce(i) {
   const live = document.getElementById("live");
-  live.textContent = i === null ? "선택을 해제했어요." : `${D.R[i][0]} ${commonName(D.R[i][1])}`;
+  live.textContent = i === null ? t("announceCleared") : `${D.R[i][0]} ${routeNames(D.R[i][1]).primary}`;
 }
 function revealPanel() {
   const panel = document.getElementById("panel");
@@ -945,7 +1172,7 @@ async function main() {
   opts.forEach((i) => {
     const o = document.createElement("option");
     o.value = String(i);
-    o.textContent = `${D.R[i][0]} · ${commonName(D.R[i][1])}`;
+    o.textContent = `${D.R[i][0]} · ${routeLabel(D.R[i][1])}`;
     find.appendChild(o);
   });
   find.onchange = () => { if (find.value !== "") focus(Number(find.value)); };
@@ -954,7 +1181,7 @@ async function main() {
   opts.forEach((i) => {
     const tr = document.createElement("tr");
     tr.dataset.i = String(i);
-    tr.innerHTML = `<td><span class="mini" style="--c:${COLOR[D.R[i][0]]}">${esc(D.R[i][0])}</span></td><td>${esc(commonName(D.R[i][1]))}</td><td>고속국도 ${esc(D.R[i][1])}</td>`;
+    tr.innerHTML = `<td><span class="mini" style="--c:${COLOR[D.R[i][0]]}">${esc(D.R[i][0])}</span></td><td>${esc(routeLabel(D.R[i][1]))}</td><td>${esc(osmCell(D.R[i][1]))}</td>`;
     tr.addEventListener("click", () => focus(i));
     tbody.appendChild(tr);
   });
@@ -977,10 +1204,15 @@ async function main() {
   setupGestures();
   render();
 }
+applyI18n();
+document.getElementById("langKo").onclick = () => chooseLang("ko");
+document.getElementById("langEn").onclick = () => chooseLang("en");
 main().catch((err) => {
+  document.documentElement.classList.remove("i18n-pending");
   const p = document.createElement("p");
   p.className = "load-error";
-  p.textContent = `지도 데이터를 불러오지 못했어요: ${err}`;
+  p.dataset.error = String(err);
+  p.textContent = String(t("loadError")).replace("{error}", p.dataset.error);
   document.body.prepend(p);
 });
 </script>

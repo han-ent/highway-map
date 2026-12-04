@@ -1,0 +1,12 @@
+{
+  "name": "highway-map",
+  "private": true,
+  "scripts": {
+    "test": "node tests/i18n-keys.test.js && node tests/names-en.test.js && playwright test",
+    "test:keys": "node tests/i18n-keys.test.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

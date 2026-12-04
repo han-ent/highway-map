@@ -115,6 +115,11 @@ jobs:
                   fail(f"index.html missing {bit}")
           if html.lower().count("<html") != 1 or html.lower().count("</html>") != 1:
               fail("index.html must contain one html document")
+          for rel in ("src/i18n/ko.js", "src/i18n/en.js", "src/i18n/names-en.js"):
+              if not (root / rel).is_file():
+                  fail(f"{rel} is missing")
+          if 'src="src/i18n/ko.js"' not in html or 'src="src/i18n/en.js"' not in html or 'src="src/i18n/names-en.js"' not in html:
+              fail("index.html must load the i18n dictionaries")
 
           favicon = root / "favicon.svg"
           if not favicon.is_file():
@@ -147,8 +152,9 @@ jobs:
       - name: Assemble site
         if: github.event_name != 'pull_request'
         run: |
-          mkdir -p _site
+          mkdir -p _site/src/i18n
           cp index.html data.json favicon.svg screenshot.png _site/
+          cp src/i18n/ko.js src/i18n/en.js src/i18n/names-en.js _site/src/i18n/
 
       - name: Configure Pages
         if: github.event_name != 'pull_request'
@@ -160,9 +166,30 @@ jobs:
         with:
           path: _site
 
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run tests
+        run: npm test
+
   deploy:
     if: github.event_name != 'pull_request'
-    needs: build
+    needs: [build, test]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
