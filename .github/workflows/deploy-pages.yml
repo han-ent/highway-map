@@ -115,10 +115,10 @@ jobs:
                   fail(f"index.html missing {bit}")
           if html.lower().count("<html") != 1 or html.lower().count("</html>") != 1:
               fail("index.html must contain one html document")
-          for rel in ("src/i18n/ko.js", "src/i18n/en.js"):
+          for rel in ("src/i18n/ko.js", "src/i18n/en.js", "src/i18n/names-en.js"):
               if not (root / rel).is_file():
                   fail(f"{rel} is missing")
-          if 'src="src/i18n/ko.js"' not in html or 'src="src/i18n/en.js"' not in html:
+          if 'src="src/i18n/ko.js"' not in html or 'src="src/i18n/en.js"' not in html or 'src="src/i18n/names-en.js"' not in html:
               fail("index.html must load the i18n dictionaries")
 
           favicon = root / "favicon.svg"
@@ -154,7 +154,7 @@ jobs:
         run: |
           mkdir -p _site/src/i18n
           cp index.html data.json favicon.svg screenshot.png _site/
-          cp src/i18n/ko.js src/i18n/en.js _site/src/i18n/
+          cp src/i18n/ko.js src/i18n/en.js src/i18n/names-en.js _site/src/i18n/
 
       - name: Configure Pages
         if: github.event_name != 'pull_request'

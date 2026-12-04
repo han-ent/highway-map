@@ -100,5 +100,6 @@ assert.ok(html.includes("<html lang=\"ko\">"));
 assert.ok(html.includes(`<title>${ko.meta.title}</title>`));
 assert.ok(html.includes('src="src/i18n/ko.js"'));
 assert.ok(html.includes('src="src/i18n/en.js"'));
+assert.ok(html.includes('src="src/i18n/names-en.js"'));
 
 console.log(`ok i18n keys=${koLeaves.length} html=${htmlKeys.length}`);

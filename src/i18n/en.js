@@ -22,10 +22,10 @@
     panelSelected: "Selected route",
     panelPreview: "Preview",
     panelClose: "Close",
-    osmName: "OSM name",
+    osmName: "OSM name (Korean)",
     expressway: "Expressway",
-    formerName: "Former name",
-    aliasName: "Also called",
+    formerName: "Former name (Korean)",
+    aliasName: "Also called (Korean)",
     announceCleared: "Selection cleared.",
     rulesTitle: "How the numbers work",
     rules: [

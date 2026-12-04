@@ -43,8 +43,12 @@ test("switches language, updates visible copy, and remembers the choice", async 
   await page.waitForFunction(() => document.querySelectorAll("#find option").length > 1);
   await page.locator("#find").selectOption({ index: 1 });
   await expect(page.locator("#panel .kicker")).toHaveText("선택한 노선");
+  await expect(page.locator("#panel .name")).toHaveText("경부고속도로");
+  await expect(page.locator("#panel .name-ko")).toHaveCount(0);
   await expect(page.locator("#panel .close")).toHaveText("닫기");
-  await expect(page.locator("#panel .meta")).toContainText("OSM 이름: 고속국도");
+  await expect(page.locator("#panel .meta")).toHaveText("OSM 이름: 고속국도 경부선");
+  await expect(page.locator("#find option").nth(1)).toHaveText("1 · 경부고속도로");
+  await expect(page.locator("#overlay text").filter({ hasText: /^서울$/ })).toHaveCount(1);
 
   const beforeZoom = await page.locator("#world").getAttribute("transform");
   await page.locator("#btnZoomIn").click();
@@ -70,11 +74,19 @@ test("switches language, updates visible copy, and remembers the choice", async 
   await expect(page.locator(".credit a")).toHaveAttribute("href", "https://github.com/han-ent/highway-map");
   await expect(page.locator("#langEn")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#panel .kicker")).toHaveText("Selected route");
+  await expect(page.locator("#panel .name")).toHaveText("Gyeongbu Expressway");
+  await expect(page.locator("#panel .name-ko")).toHaveText("경부고속도로");
   await expect(page.locator("#panel .close")).toHaveText("Close");
-  await expect(page.locator("#panel .meta")).toContainText("OSM name: Expressway");
+  await expect(page.locator("#panel .meta")).toHaveText("OSM name (Korean): 경부선");
+  await expect(page.locator("#find option").nth(1)).toHaveText("1 · Gyeongbu Expressway (경부고속도로)");
+  await expect(page.locator("#live")).toHaveText("1 Gyeongbu Expressway");
+  await expect(page.locator("#overlay text").filter({ hasText: /^Seoul$/ })).toHaveCount(1);
+  await expect(page.locator("#overlay text").filter({ hasText: /^Busan$/ })).toHaveCount(1);
+  await expect(page.locator("#overlay text").filter({ hasText: /^서울$/ })).toHaveCount(0);
   await expect(page.locator("#find")).toHaveValue(/.+/);
   await page.locator("summary", { hasText: "Routes on this map" }).click();
-  await expect(page.locator("#routeTable td").nth(2)).toContainText(/^Expressway /);
+  await expect(page.locator("#routeTable tr").first().locator("td").nth(1)).toHaveText("Gyeongbu Expressway (경부고속도로)");
+  await expect(page.locator("#routeTable tr").first().locator("td").nth(2)).toHaveText("경부선");
 
   await page.locator("summary", { hasText: "How the numbers work" }).click();
   await page.locator("summary", { hasText: "Still to confirm" }).click();
@@ -92,7 +104,14 @@ test("switches language, updates visible copy, and remembers the choice", async 
   await expect(page.locator("h1")).toHaveText("고속도로 번호 지도");
   await expect(page.locator("#btnZoomIn")).toHaveText("확대");
   await expect(page.locator("details summary").first()).toHaveText("번호 붙이는 규칙");
-  await expect(page.locator("#routeTable td").nth(2)).toContainText(/^고속국도 /);
+  await page.waitForFunction(() => document.querySelectorAll("#find option").length > 1);
+  await page.locator("#find").selectOption({ index: 1 });
+  await expect(page.locator("#panel .name")).toHaveText("경부고속도로");
+  await expect(page.locator("#panel .name-ko")).toHaveCount(0);
+  await expect(page.locator("#panel .meta")).toHaveText("OSM 이름: 고속국도 경부선");
+  await expect(page.locator("#find option").nth(1)).toHaveText("1 · 경부고속도로");
+  await expect(page.locator("#routeTable tr").first().locator("td").nth(2)).toHaveText("고속국도 경부선");
+  await expect(page.locator("#overlay text").filter({ hasText: /^서울$/ })).toHaveCount(1);
   await page.reload();
   await expect(page.locator("h1")).toHaveText("고속도로 번호 지도");
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");

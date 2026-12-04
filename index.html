@@ -234,6 +234,15 @@
     box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.28);
   }
   #panel .name { font-weight: 800; font-size: 1.12rem; line-height: 1.35; }
+  #panel .titles { min-width: 0; }
+  #panel .name-ko {
+    display: block;
+    margin-top: 1px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
   #panel .close {
     margin-left: auto;
     cursor: pointer;
@@ -489,6 +498,7 @@
 
 <script src="src/i18n/ko.js"></script>
 <script src="src/i18n/en.js"></script>
+<script src="src/i18n/names-en.js"></script>
 <script>
 const PAL = ["#F5C400","#19B5FF","#FF4B2B","#8FDB00","#FF4FAE","#8B6CFF","#00D6A3","#FF7A00","#4C7DFF","#FF3D6E","#C6DC00","#FF8C5A"];
 const LANG_KEY = "highway-map-lang";
@@ -551,12 +561,23 @@ function applyI18n() {
     errEl.textContent = String(t("loadError")).replace("{error}", errEl.dataset.error);
   }
   if (typeof D !== "undefined" && D) {
+    const find = document.getElementById("find");
+    if (find) {
+      for (const opt of find.options) {
+        if (opt.value === "") continue;
+        const i = Number(opt.value);
+        if (!D.R[i]) continue;
+        opt.textContent = `${D.R[i][0]} · ${routeLabel(D.R[i][1])}`;
+      }
+    }
     document.querySelectorAll("#routeTable tr").forEach((tr) => {
       const i = Number(tr.dataset.i);
       if (!D.R[i] || !tr.children[2]) return;
-      tr.children[2].textContent = `${t("expressway")} ${D.R[i][1]}`;
+      tr.children[1].textContent = routeLabel(D.R[i][1]);
+      tr.children[2].textContent = osmCell(D.R[i][1]);
     });
     panelKey = "";
+    if (sel !== null || hover !== null) announce(emphIndex());
     render();
   }
   document.documentElement.classList.remove("i18n-pending");
@@ -592,6 +613,34 @@ function commonName(nm) {
   s = s.replace(/~/g, "");
   if (!s.endsWith("지선") && s.endsWith("선")) s = s.slice(0, -1);
   return s + "고속도로" + tail;
+}
+function routeNames(osmName) {
+  const ko = commonName(osmName);
+  if (lang !== "en") return { primary: ko, secondary: "" };
+  const table = window.ROUTE_NAMES_EN && window.ROUTE_NAMES_EN.routes;
+  const en = table && table[osmName];
+  return en ? { primary: en, secondary: ko } : { primary: ko, secondary: "" };
+}
+function routeLabel(osmName) {
+  const names = routeNames(osmName);
+  return names.secondary ? `${names.primary} (${names.secondary})` : names.primary;
+}
+function cityLabel(name) {
+  if (lang !== "en") return name;
+  const table = window.ROUTE_NAMES_EN && window.ROUTE_NAMES_EN.cities;
+  return (table && table[name]) || name;
+}
+function osmCell(osmName) {
+  return lang === "en" ? osmName : `${t("expressway")} ${osmName}`;
+}
+function osmMetaHtml(r) {
+  if (lang === "en") {
+    let s = `${esc(t("osmName"))}: ${esc(r[1])}`;
+    if (r[2]) s += ` · ${esc(t("formerName"))}: ${esc(r[2])}`;
+    if (r[3]) s += ` · ${esc(t("aliasName"))}: ${esc(r[3])}`;
+    return s;
+  }
+  return `${esc(t("osmName"))}: ${esc(t("expressway"))} ${esc(r[1])}${r[2] ? ` · ${esc(t("formerName"))} ${esc(r[2])}` : ""}${r[3] ? ` · ${esc(t("aliasName"))} ${esc(r[3])}` : ""}`;
 }
 function parsePath(d) {
   const lines = [];
@@ -641,15 +690,50 @@ function shieldPath(cx, cy, w) {
 }
 function routeColor(i) { return COLOR[D.R[i][0]]; }
 
+function layoutCityLabels(ppu, ox, oy) {
+  const { k, tx, ty } = view;
+  const placed = [];
+  return D.cities.filter((c) => c[3] === 1 || k >= 2.2).map((c) => {
+    const name = cityLabel(c[0]);
+    const major = c[3] === 1;
+    const size = major ? 12.5 : 11;
+    const x = ox + (c[1] * k + tx) * ppu;
+    const y = oy + (c[2] * k + ty) * ppu;
+    const width = Math.max(24, name.length * size * 0.62);
+    const candidates = [
+      { dx: 5, dy: -4, anchor: "start" },
+      { dx: -6, dy: -4, anchor: "end" },
+      { dx: 5, dy: size + 2, anchor: "start" },
+      { dx: -6, dy: size + 2, anchor: "end" },
+    ];
+    let choice = candidates[0];
+    let box = null;
+    for (const cand of candidates) {
+      const left = cand.anchor === "end" ? x + cand.dx - width : x + cand.dx;
+      const next = { left, right: left + width, top: y + cand.dy - size, bottom: y + cand.dy + 3 };
+      const hit = placed.some((prev) => next.right > prev.left - 4 && next.left < prev.right + 4 && next.bottom > prev.top - 2 && next.top < prev.bottom + 2);
+      if (!hit) { choice = cand; box = next; break; }
+    }
+    if (!box) {
+      const left = choice.anchor === "end" ? x + choice.dx - width : x + choice.dx;
+      box = { left, right: left + width, top: y + choice.dy - size, bottom: y + choice.dy + 3 };
+    }
+    placed.push(box);
+    return { x, y, name, major, anchor: choice.anchor, dx: choice.dx, dy: choice.dy, box };
+  });
+}
+
 function computeBadges() {
   const { cw, ch, ppu, ox, oy } = metrics();
   const { k, tx, ty } = view;
   const emph = emphIndex();
-  const cityScreen = D.cities.filter((c) => c[3] === 1 || k >= 2.2).map((c) => ({
-    x: ox + (c[1] * k + tx) * ppu,
-    y: oy + (c[2] * k + ty) * ppu,
-    name: c[0],
-  }));
+  const cityScreen = lang === "en"
+    ? layoutCityLabels(ppu, ox, oy)
+    : D.cities.filter((c) => c[3] === 1 || k >= 2.2).map((c) => ({
+      x: ox + (c[1] * k + tx) * ppu,
+      y: oy + (c[2] * k + ty) * ppu,
+      name: c[0],
+    }));
   const out = [];
   const order = emph !== null ? [emph, ...ORDER.filter((i) => i !== emph)] : ORDER;
   const maxper = k < 1.6 ? 1 : k < 4 ? 2 : 3;
@@ -662,6 +746,9 @@ function computeBadges() {
       const sy = oy + (c[1] * k + ty) * ppu;
       if (sx < w / 2 + 2 || sx > cw - w / 2 - 2 || sy < 16 || sy > ch - 20) continue;
       const blocked = cityScreen.some((city) => {
+        if (city.box) {
+          return sx + w / 2 > city.box.left && sx - w / 2 < city.box.right && sy + 16 > city.box.top && sy - 14 < city.box.bottom;
+        }
         const lw = Math.max(22, city.name.length * 13);
         const left = city.x - 10, right = city.x + 8 + lw, top = city.y - 18, bottom = city.y + 8;
         return sx + w / 2 > left && sx - w / 2 < right && sy + 16 > top && sy - 14 < bottom;
@@ -822,13 +909,21 @@ function render() {
 
   const emph = emphIndex();
   let html = "";
-  D.cities.filter((c) => c[3] === 1 || k >= 2.2).forEach((c) => {
-    const x = ox + (c[1] * k + tx) * ppu;
-    const y = oy + (c[2] * k + ty) * ppu;
-    const major = c[3] === 1;
-    html += `<circle cx="${x}" cy="${y}" r="2.4" fill="${major ? "#ffc857" : "#d5e6da"}"/>`;
-    html += `<text x="${x + 5}" y="${y - 4}" font-size="${major ? 12.5 : 11}" font-weight="700" fill="${major ? "#ffc857" : "#f4f1e4"}" stroke="#04281a" stroke-width="3.5" paint-order="stroke">${esc(c[0])}</text>`;
-  });
+  if (lang === "en") {
+    layoutCityLabels(ppu, ox, oy).forEach((city) => {
+      const anchor = city.anchor === "end" ? ' text-anchor="end"' : "";
+      html += `<circle cx="${city.x}" cy="${city.y}" r="2.4" fill="${city.major ? "#ffc857" : "#d5e6da"}"/>`;
+      html += `<text x="${city.x + city.dx}" y="${city.y + city.dy}"${anchor} font-size="${city.major ? 12.5 : 11}" font-weight="700" fill="${city.major ? "#ffc857" : "#f4f1e4"}" stroke="#04281a" stroke-width="3.5" paint-order="stroke">${esc(city.name)}</text>`;
+    });
+  } else {
+    D.cities.filter((c) => c[3] === 1 || k >= 2.2).forEach((c) => {
+      const x = ox + (c[1] * k + tx) * ppu;
+      const y = oy + (c[2] * k + ty) * ppu;
+      const major = c[3] === 1;
+      html += `<circle cx="${x}" cy="${y}" r="2.4" fill="${major ? "#ffc857" : "#d5e6da"}"/>`;
+      html += `<text x="${x + 5}" y="${y - 4}" font-size="${major ? 12.5 : 11}" font-weight="700" fill="${major ? "#ffc857" : "#f4f1e4"}" stroke="#04281a" stroke-width="3.5" paint-order="stroke">${esc(c[0])}</text>`;
+    });
+  }
   badges.forEach((b) => {
     const ref = D.R[b.i][0];
     const on = emph === b.i;
@@ -866,12 +961,16 @@ function paintPanel() {
   panel.style.setProperty("--c", color);
   const locked = sel === shown;
   const note = noteFor(r[1]);
+  const heading = routeNames(r[1]);
+  const nameHtml = heading.secondary
+    ? `<span class="titles"><span class="name">${esc(heading.primary)}</span><span class="name-ko">${esc(heading.secondary)}</span></span>`
+    : `<span class="name">${esc(heading.primary)}</span>`;
   panel.innerHTML =
     `<p class="kicker">${locked ? t("panelSelected") : t("panelPreview")}</p>` +
-    `<div class="row"><span class="badge">${esc(r[0])}</span><span class="name">${esc(commonName(r[1]))}</span>` +
+    `<div class="row"><span class="badge">${esc(r[0])}</span>${nameHtml}` +
     (locked ? `<button type="button" class="close" id="panelClose">${esc(t("panelClose"))}</button>` : "") +
     `</div>` +
-    `<p class="meta">${esc(t("osmName"))}: ${esc(t("expressway"))} ${esc(r[1])}${r[2] ? ` · ${esc(t("formerName"))} ${esc(r[2])}` : ""}${r[3] ? ` · ${esc(t("aliasName"))} ${esc(r[3])}` : ""}</p>` +
+    `<p class="meta">${osmMetaHtml(r)}</p>` +
     (note ? `<p class="note">${esc(note)}</p>` : "");
   const close = document.getElementById("panelClose");
   if (close) close.onclick = () => setSel(null);
@@ -879,7 +978,7 @@ function paintPanel() {
 
 function announce(i) {
   const live = document.getElementById("live");
-  live.textContent = i === null ? t("announceCleared") : `${D.R[i][0]} ${commonName(D.R[i][1])}`;
+  live.textContent = i === null ? t("announceCleared") : `${D.R[i][0]} ${routeNames(D.R[i][1]).primary}`;
 }
 function revealPanel() {
   const panel = document.getElementById("panel");
@@ -1073,7 +1172,7 @@ async function main() {
   opts.forEach((i) => {
     const o = document.createElement("option");
     o.value = String(i);
-    o.textContent = `${D.R[i][0]} · ${commonName(D.R[i][1])}`;
+    o.textContent = `${D.R[i][0]} · ${routeLabel(D.R[i][1])}`;
     find.appendChild(o);
   });
   find.onchange = () => { if (find.value !== "") focus(Number(find.value)); };
@@ -1082,7 +1181,7 @@ async function main() {
   opts.forEach((i) => {
     const tr = document.createElement("tr");
     tr.dataset.i = String(i);
-    tr.innerHTML = `<td><span class="mini" style="--c:${COLOR[D.R[i][0]]}">${esc(D.R[i][0])}</span></td><td>${esc(commonName(D.R[i][1]))}</td><td>${esc(t("expressway"))} ${esc(D.R[i][1])}</td>`;
+    tr.innerHTML = `<td><span class="mini" style="--c:${COLOR[D.R[i][0]]}">${esc(D.R[i][0])}</span></td><td>${esc(routeLabel(D.R[i][1]))}</td><td>${esc(osmCell(D.R[i][1]))}</td>`;
     tr.addEventListener("click", () => focus(i));
     tbody.appendChild(tr);
   });
